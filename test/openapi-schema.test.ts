@@ -581,6 +581,21 @@ describe("openApiInputFields", () => {
     );
   });
 
+  it("reads an additionalProperties schema that checks nothing as true beside declared properties", () => {
+    const input = schema({
+      body: {
+        type: "object",
+        properties: { name: { type: "string" } },
+        required: ["name"],
+        additionalProperties: {},
+      },
+    });
+
+    expect(decoded(input, { body: { name: "x", extra: 1 } })).toEqual(
+      Option.some({ body: { name: "x", extra: 1 } })
+    );
+  });
+
   it("does not treat a non-object additionalProperties value as a nested schema", () => {
     const input = schema({
       body: {

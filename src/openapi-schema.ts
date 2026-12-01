@@ -157,10 +157,23 @@ function unsupportedKeywords(node: Node): readonly string[] {
 /**
  * The extra-key rule for an object node. A declared object without the key is
  * closed, `true` and a nested schema stay as they are, and any other value is
- * malformed and closes the object rather than opening it.
+ * malformed and closes the object rather than opening it. Beside declared
+ * properties, a nested schema that checks nothing, such as the `{}` Zod writes
+ * for an open object, reads as `true`: Effect cannot pair properties with a
+ * typed index signature, which is what {@link spellOutAnyValue} would make of
+ * it.
  */
 function closeObject(node: Node): Node {
   const extra = node.additionalProperties;
+
+  if (
+    P.isObject(node.properties) &&
+    P.isObject(extra) &&
+    // SAFETY: `P.isObject` just checked `extra`, and an object under `additionalProperties` is a JSON Schema node.
+    acceptsAnyValue(extra as Node)
+  ) {
+    return { ...node, additionalProperties: true };
+  }
 
   if (P.isBoolean(extra) || P.isObject(extra)) {
     return node;
@@ -214,6 +227,14 @@ const ANY_JSON_BRANCHES: readonly Node[] = Arr.map(
   (type) => ({ type })
 );
 
+/** Whether a node has no validation keyword, so it accepts any value. */
+function acceptsAnyValue(node: Node): boolean {
+  return !Arr.some(
+    VALIDATION_KEYWORDS,
+    (keyword) => node[keyword] !== undefined
+  );
+}
+
 /**
  * A node with no validation keyword, written out as any JSON value with one
  * branch per type. Both accept the same values, and a tool's result is always
@@ -222,9 +243,7 @@ const ANY_JSON_BRANCHES: readonly Node[] = Arr.map(
  * unportable. The node's description and markers stay.
  */
 function spellOutAnyValue(node: Node): Node {
-  return Arr.some(VALIDATION_KEYWORDS, (keyword) => node[keyword] !== undefined)
-    ? node
-    : { ...node, anyOf: ANY_JSON_BRANCHES };
+  return acceptsAnyValue(node) ? { ...node, anyOf: ANY_JSON_BRANCHES } : node;
 }
 
 function formatPattern(node: Node): Node {
