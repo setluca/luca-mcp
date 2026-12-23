@@ -581,6 +581,39 @@ describe("openApiInputFields", () => {
     );
   });
 
+  it.each([
+    ["empty", {}],
+    ["description-only", { description: "Any other field." }],
+  ])(
+    "preserves additional properties beside declared ones when their schema is %s",
+    (_label, additionalProperties) => {
+      const input = schema({
+        body: {
+          type: "object",
+          properties: { name: { type: "string" } },
+          additionalProperties,
+        },
+      });
+
+      expect(decoded(input, { body: { name: "x", extra: [1] } })).toEqual(
+        Option.some({ body: { name: "x", extra: [1] } })
+      );
+      expect(accepts(input, { body: { name: 1 } })).toBe(false);
+    }
+  );
+
+  it("still accepts and checks a field marked deprecated", () => {
+    const input = schema({
+      body: {
+        type: "object",
+        properties: { name: { type: "string", deprecated: true } },
+      },
+    });
+
+    expect(accepts(input, { body: { name: "x" } })).toBe(true);
+    expect(accepts(input, { body: { name: 1 } })).toBe(false);
+  });
+
   it("does not treat a non-object additionalProperties value as a nested schema", () => {
     const input = schema({
       body: {
