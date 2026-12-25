@@ -96,7 +96,7 @@
     },
     {
       "name": "Reports",
-      "description": "Prepared rollups: the morning report and the scorecard."
+      "description": "Prepared rollups: the morning report, the scorecard and the Home numbers."
     },
     {
       "name": "Audit log",
@@ -43681,7 +43681,10 @@
         "type": "object",
         "properties": {
           "enrollment": {
-            "type": "object",
+            "type": [
+              "object",
+              "null"
+            ],
             "properties": {
               "id": {
                 "type": "string",
@@ -43814,6 +43817,16 @@
           },
           "created": {
             "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "opted_out",
+              "already_enrolled",
+              "no_messaging_window",
+              "silenced",
+              "lead_not_found"
+            ]
           }
         },
         "required": [
@@ -49678,6 +49691,73 @@
           }
         }
       },
+      "SentReplyRatingResponse": {
+        "type": "object",
+        "properties": {
+          "messageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rating": {
+            "type": "string",
+            "enum": [
+              "good",
+              "edited"
+            ]
+          },
+          "ratedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "voiceExampleAdded": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "messageId",
+          "rating",
+          "ratedAt",
+          "voiceExampleAdded"
+        ]
+      },
+      "SentReplyRatingRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "rating": {
+                "type": "string",
+                "enum": [
+                  "good"
+                ]
+              }
+            },
+            "required": [
+              "rating"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "rating": {
+                "type": "string",
+                "enum": [
+                  "edited"
+                ]
+              },
+              "editedText": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "rating",
+              "editedText"
+            ]
+          }
+        ]
+      },
       "ConversationMessagesResponse": {
         "type": "object",
         "properties": {
@@ -51016,6 +51096,337 @@
           "draftsRejected",
           "draftsSent",
           "hoursSaved"
+        ]
+      },
+      "HomeStatsResponse": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "string",
+            "enum": [
+              "since_live",
+              "trial",
+              "last_7_days"
+            ]
+          },
+          "bucket": {
+            "type": "string",
+            "enum": [
+              "2h",
+              "1d"
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "leadsAnswered": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "callsBooked": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "handedToYou": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "firstReplyMedianMs": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "start": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "leadsAnswered",
+                "callsBooked",
+                "handedToYou",
+                "firstReplyMedianMs",
+                "start"
+              ]
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "leadsAnswered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "callsBooked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "handedToYou": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "firstReplyMedianMs": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "leadsAnswered",
+              "callsBooked",
+              "handedToYou",
+              "firstReplyMedianMs"
+            ]
+          },
+          "previousTotals": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "leadsAnswered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "callsBooked": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "handedToYou": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "firstReplyMedianMs": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "leadsAnswered",
+              "callsBooked",
+              "handedToYou",
+              "firstReplyMedianMs"
+            ]
+          },
+          "byChannel": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "telegram",
+                    "instagram",
+                    "messenger",
+                    "whatsapp"
+                  ]
+                },
+                "liveSince": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "leadsAnswered": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "channel",
+                "liveSince",
+                "leadsAnswered"
+              ]
+            }
+          },
+          "bookedLeads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "leadId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "leadName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-luca-sensitive": "null"
+                },
+                "bookedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "leadId",
+                "leadName",
+                "bookedAt"
+              ]
+            },
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "range",
+          "bucket",
+          "timezone",
+          "from",
+          "to",
+          "buckets",
+          "totals",
+          "previousTotals",
+          "byChannel",
+          "bookedLeads"
+        ]
+      },
+      "InboxSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "waiting": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "byTag": {
+            "type": "object",
+            "properties": {
+              "money": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "urgent": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "not_sure": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "outside_24h": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "new_lead": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ask_first": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "conversationId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "reviewItemId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid"
+                },
+                "leadId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "leadName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-luca-sensitive": "null"
+                },
+                "leadAvatarUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-luca-sensitive": "null"
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "telegram",
+                    "instagram",
+                    "messenger",
+                    "whatsapp"
+                  ]
+                },
+                "tag": {
+                  "type": "string",
+                  "enum": [
+                    "money",
+                    "urgent",
+                    "not_sure",
+                    "outside_24h",
+                    "new_lead",
+                    "ask_first"
+                  ]
+                },
+                "waitingSince": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "leadMessage": {
+                  "type": "string",
+                  "x-luca-sensitive": "blank"
+                },
+                "draft": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-luca-sensitive": "null"
+                }
+              },
+              "required": [
+                "conversationId",
+                "reviewItemId",
+                "leadId",
+                "leadName",
+                "leadAvatarUrl",
+                "channel",
+                "tag",
+                "waitingSince",
+                "leadMessage",
+                "draft"
+              ]
+            }
+          }
+        },
+        "required": [
+          "waiting",
+          "byTag",
+          "items"
         ]
       },
       "ReviewListResponse": {
@@ -63056,6 +63467,294 @@
         },
         "required": [
           "userId"
+        ]
+      },
+      "FirstWeekV2Response": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "read_first_replies",
+                    "rate_or_edit_reply",
+                    "check_voice_match",
+                    "send_test_dm",
+                    "ask_luca"
+                  ]
+                },
+                "doneAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "doneAt"
+              ]
+            }
+          },
+          "lucaDid": {
+            "type": "object",
+            "properties": {
+              "liveChannels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "channel": {
+                      "type": "string"
+                    },
+                    "handle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "liveAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "channel",
+                    "handle",
+                    "liveAt"
+                  ]
+                }
+              },
+              "goLiveReplies": {
+                "type": "object",
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "leadNames": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "maxItems": 3
+                  },
+                  "sentAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "durationSeconds": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "count",
+                  "leadNames",
+                  "sentAt",
+                  "durationSeconds"
+                ]
+              },
+              "firstReply": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "conversationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "leadName": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "channel": {
+                    "type": "string"
+                  },
+                  "answeredInSeconds": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "askedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "repliedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "conversationId",
+                  "leadName",
+                  "channel",
+                  "answeredInSeconds",
+                  "askedAt",
+                  "repliedAt"
+                ]
+              },
+              "voiceExampleCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "liveChannels",
+              "goLiveReplies",
+              "firstReply",
+              "voiceExampleCount"
+            ]
+          },
+          "hiddenAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "items",
+          "lucaDid",
+          "hiddenAt"
+        ]
+      },
+      "FirstWeekV2Item": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "read_first_replies",
+              "rate_or_edit_reply",
+              "check_voice_match",
+              "send_test_dm",
+              "ask_luca"
+            ]
+          },
+          "doneAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "doneAt"
+        ]
+      },
+      "FirstWeekSeenRequest": {
+        "type": "object",
+        "properties": {
+          "item": {
+            "type": "string",
+            "enum": [
+              "read_first_replies",
+              "check_voice_match"
+            ]
+          }
+        },
+        "required": [
+          "item"
+        ]
+      },
+      "RepliesToRateResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "conversationId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "messageId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "leadId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "leadName": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-luca-sensitive": "null"
+                },
+                "leadAvatarUrl": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-luca-sensitive": "null"
+                },
+                "channel": {
+                  "type": "string",
+                  "enum": [
+                    "telegram",
+                    "instagram",
+                    "messenger",
+                    "whatsapp"
+                  ]
+                },
+                "leadMessage": {
+                  "type": "string",
+                  "x-luca-sensitive": "blank"
+                },
+                "reply": {
+                  "type": "string",
+                  "x-luca-sensitive": "blank"
+                },
+                "sentAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "conversationId",
+                "messageId",
+                "leadId",
+                "leadName",
+                "leadAvatarUrl",
+                "channel",
+                "leadMessage",
+                "reply",
+                "sentAt"
+              ]
+            }
+          },
+          "unratedCount": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "unratedCount"
         ]
       },
       "ErrorEnvelope": {
@@ -100974,7 +101673,7 @@
           "Campaigns"
         ],
         "summary": "List recent comment campaign evaluations",
-        "description": "Latest filtered campaign evaluations with totals across every matching event, including suppressed comments and their reasons.\n\n**API key scopes:** `campaigns:read`.",
+        "description": "Latest filtered campaign evaluations with totals across every matching event, including suppressed comments and their reasons. `since` and `until` narrow both to when each comment was evaluated; with neither, every event matches. With only `until`, `since` is 30 days before it, and `until` defaults to now.\n\n**API key scopes:** `campaigns:read`.",
         "parameters": [
           {
             "schema": {
@@ -101076,6 +101775,26 @@
             "name": "q",
             "in": "query",
             "description": "Free-text search term."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": false,
+            "name": "since",
+            "in": "query",
+            "description": "Return only records changed at or after this point."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": false,
+            "name": "until",
+            "in": "query",
+            "description": "Return only records changed at or before this point."
           },
           {
             "schema": {
@@ -101311,7 +102030,7 @@
           "Campaigns"
         ],
         "summary": "Compare every campaign over a date range",
-        "description": "Every campaign that is not archived, with triggered, DM sent, delivered, replied, qualified and booked counts, booking rate and failures for the range. Qualified means Luca marked the lead qualified while they were in this campaign; booked counts any booking made after the lead enrolled. `since` and `until` default to the last 30 days. Flags a live campaign with no trigger in 7 days (`no_activity`) and one whose failures in the last 7 days exceed the 7 before (`failures_rising`).\n\n**API key scopes:** `analytics:read`.",
+        "description": "Every campaign that is not archived, with triggered, DM sent, delivered, replied, qualified and booked counts, booking rate and failures for the range. Replied means the lead answered a Wait for reply step, or later qualified or booked. Qualified means Luca marked the lead qualified while they were in this campaign; booked counts any booking made after the lead enrolled. `since` and `until` default to the last 30 days. Flags a live campaign with no trigger in 7 days (`no_activity`) and one whose failures in the last 7 days exceed the 7 before (`failures_rising`).\n\n**API key scopes:** `analytics:read`.",
         "parameters": [
           {
             "schema": {
@@ -101423,7 +102142,7 @@
           "Campaigns"
         ],
         "summary": "Get one campaign's funnel from trigger to booked call",
-        "description": "Triggered, DM sent, delivered, replied, qualified and booked, each with its count and its rate from the stage before, for the range. `since` and `until` default to the last 30 days. A lead counts as qualified when Luca marked the lead qualified while they were in this campaign: their journey reached qualified or later, or the campaign timeline records a positive qualification outcome. A lead counts as booked when any booking that is not cancelled or a no-show was made after they enrolled, whichever channel it came through. `commentActivity` counts the comments the campaign skipped or failed to answer.\n\n**API key scopes:** `analytics:read`.",
+        "description": "Triggered, DM sent, delivered, replied, qualified and booked, each with its count and its rate from the stage before, for the range. `since` and `until` default to the last 30 days. A lead counts as replied when they answered a Wait for reply step in this campaign, or qualified or booked. A lead counts as qualified when Luca marked the lead qualified while they were in this campaign: their journey reached qualified or later, or the campaign timeline records a positive qualification outcome. A lead counts as booked when any booking that is not cancelled or a no-show was made after they enrolled, whichever channel it came through. `commentActivity` counts the comments the campaign skipped or failed to answer.\n\n**API key scopes:** `analytics:read`.",
         "parameters": [
           {
             "schema": {
@@ -102996,7 +103715,7 @@
           "Campaigns"
         ],
         "summary": "Enroll a lead in the latest published campaign version",
-        "description": "Enrolls one lead into the campaign's latest published version, recording a manual source. It applies no opt-out, cooldown or messaging-window check, and a lead whose run already finished comes back with `created: false`; the batch route applies those checks. A campaign that isn't published (draft, paused or archived) can't take enrollments and answers 409 campaign_not_published.\n\n**API key scopes:** `campaigns:write`. You also need an `Idempotency-Key` header.",
+        "description": "Enrolls one lead into the campaign's latest published version, recording a manual source, through the checks the batch route applies. A lead who opted out, is in an active or waiting run, is held by a cooldown, or whose channel window no longer allows the first message is not enrolled: the response has `created: false` and the `reason`, with `enrollment` set to the run under way for `already_enrolled` and null otherwise. A lead whose run finished starts again. A campaign that isn't published (draft, paused or archived) can't take enrollments and answers 409 campaign_not_published.\n\n**API key scopes:** `campaigns:write`. You also need an `Idempotency-Key` header.",
         "parameters": [
           {
             "schema": {
@@ -108915,6 +109634,128 @@
         "operationId": "putConversationsByIdReadMarker"
       }
     },
+    "/api/conversations/{conversationId}/messages/{messageId}/rating": {
+      "post": {
+        "tags": [
+          "Conversations"
+        ],
+        "summary": "Rate a reply Luca sent",
+        "description": "Stores Good, or the reply the coach would have sent instead, for a reply Luca sent on its own or at Go live. An edit never reaches the lead: it becomes a voice example, the way an edited draft does. A second rating of the same reply replaces the first. Any other message answers 404 `reply_not_found`.\n\n**Session-only.** This endpoint isn't on the API-key allowlist. An organization API key gets a 403 here, whatever scopes it holds.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "conversationId",
+            "in": "path",
+            "description": "Identifier of the conversation this operation targets."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "messageId",
+            "in": "path",
+            "description": "Identifier of the message this operation targets."
+          },
+          {
+            "$ref": "#/components/parameters/LucaApiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SentReplyRatingRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SentReplyRatingResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "operationId": "postConversationsByConversationIdMessagesByMessageIdRating"
+      }
+    },
     "/api/conversations/{id}/messages": {
       "get": {
         "tags": [
@@ -110100,6 +110941,212 @@
           }
         ],
         "operationId": "getReportsScorecard"
+      }
+    },
+    "/api/home/stats": {
+      "get": {
+        "tags": [
+          "Reports"
+        ],
+        "summary": "Home numbers: leads answered, calls booked, handoffs, first reply",
+        "description": "Counts for one window in the coach's timezone, in 2-hour or 1-day buckets that add up to the totals. `since_live` starts at Go live, `trial` at the trial's start, and `last_7_days` at local midnight six days ago, with the seven days before in `previousTotals`. A window that has not started (no Go live, no trial) answers no buckets and zero totals. `callsBooked` and `firstReplyMedianMs` count as the scorecard does for the same span.\n\n**API key scopes:** `analytics:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "since_live",
+                "trial",
+                "last_7_days"
+              ]
+            },
+            "required": true,
+            "name": "range",
+            "in": "query",
+            "description": "The `range` this operation targets."
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "2h",
+                "1d"
+              ]
+            },
+            "required": true,
+            "name": "bucket",
+            "in": "query",
+            "description": "The `bucket` this operation targets."
+          },
+          {
+            "$ref": "#/components/parameters/LucaApiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeStatsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": [
+              "analytics:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "analytics:read"
+            ]
+          }
+        ],
+        "operationId": "getHomeStats"
+      }
+    },
+    "/api/inbox/summary": {
+      "get": {
+        "tags": [
+          "Review queue"
+        ],
+        "summary": "Count what waits for the coach by tag, with the first few items",
+        "description": "Every pending review item, tagged by why it waits: `money`, `urgent` and `not_sure` from the hold that kept the draft, `outside_24h` when the lead's Meta reply window has closed, `new_lead` when the channel is paused, and `ask_first` for any other draft, including one with no stored hold. Leads whose latest turn Luca stopped on because the trial ended, the replies ran out or the payment failed are added as `new_lead` with no draft. `byTag` sums to `waiting`. `items` holds the first `limit`, urgent first, then the longest waiting.\n\n**API key scopes:** `review_queue:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 10,
+              "default": 3
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of items to return on this page."
+          },
+          {
+            "$ref": "#/components/parameters/LucaApiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InboxSummaryResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          },
+          {
+            "apiKey": [
+              "review_queue:read"
+            ]
+          },
+          {
+            "bearerAuth": [
+              "review_queue:read"
+            ]
+          }
+        ],
+        "operationId": "getInboxSummary"
       }
     },
     "/api/review-queue": {
@@ -122582,6 +123629,264 @@
             "$ref": "#/components/parameters/LucaApiVersion"
           }
         ]
+      }
+    },
+    "/api/home/first-week": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "summary": "The Home first-week steps",
+        "description": "The five first-week steps, each with the time the coach first did it, what Luca did at Go live, and when the coach hid the card. A step is done once a stored fact proves it, so it reads the same on every device. `hiddenAt` is the dismissal `POST /setup/first-week/dismiss` stores.\n\n**Session-only.** This endpoint isn't on the API-key allowlist. An organization API key gets a 403 here, whatever scopes it holds.",
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstWeekV2Response"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "operationId": "getHomeFirstWeek",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LucaApiVersion"
+          }
+        ]
+      }
+    },
+    "/api/home/first-week/seen": {
+      "post": {
+        "tags": [
+          "Home"
+        ],
+        "summary": "Mark a first-week step the coach opened",
+        "description": "Records that the coach opened Luca's replies or their voice match, the two first-week steps no other stored fact proves. Marking a step again keeps the first time.\n\n**Session-only.** This endpoint isn't on the API-key allowlist. An organization API key gets a 403 here, whatever scopes it holds.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FirstWeekSeenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FirstWeekV2Item"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "operationId": "postHomeFirstWeekSeen",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/LucaApiVersion"
+          }
+        ]
+      }
+    },
+    "/api/home/replies-to-rate": {
+      "get": {
+        "tags": [
+          "Home"
+        ],
+        "summary": "Replies Luca sent that the coach has not rated",
+        "description": "The newest replies Luca sent on its own, or at Go live, that the coach has not rated yet, with the lead message each one answered, and how many unrated replies there are in all.\n\n**Session-only.** This endpoint isn't on the API-key allowlist. An organization API key gets a 403 here, whatever scopes it holds.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 2
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of items to return on this page."
+          },
+          {
+            "$ref": "#/components/parameters/LucaApiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepliesToRateResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "internal error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "service unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "operationId": "getHomeRepliesToRate"
       }
     }
   },

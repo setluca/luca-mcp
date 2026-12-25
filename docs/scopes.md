@@ -28,10 +28,10 @@ tier when that is higher.
 
 | OAuth scope      | Operation tools | Task tools | API scopes added over the tier below                                                                                                                                                                                                                                                                                                                   |
 | ---------------- | --------------: | ---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `luca:read`      |             125 |          7 | `analytics:read`, `bookings:read`, `broadcasts:read`, `call_events:read`, `campaigns:read`, `channels:read`, `coach:read`, `conversations:read`, `features:read`, `integrations:read`, `knowledge:read`, `leads:read`, `learning:read`, `memory:read`, `reports:read`, `review_queue:read`, `safety:read`, `usage:read`, `voice:read`, `webhooks:read` |
-| `luca:draft`     |             146 |          9 | `call_events:write`, `insights:write`, `leads:write`, `learning:write`, `memory:write`                                                                                                                                                                                                                                                                 |
-| `luca:queue_ops` |             219 |         15 | `bookings:write`, `broadcasts:write`, `cadences:write`, `campaigns:write`, `conversations:write`, `knowledge:write`, `review_queue:write`                                                                                                                                                                                                              |
-| `luca:full`      |             241 |         15 | `channels:write`, `features:write`, `integrations:write`, `webhooks:write`                                                                                                                                                                                                                                                                             |
+| `luca:read`      |             127 |          7 | `analytics:read`, `bookings:read`, `broadcasts:read`, `call_events:read`, `campaigns:read`, `channels:read`, `coach:read`, `conversations:read`, `features:read`, `integrations:read`, `knowledge:read`, `leads:read`, `learning:read`, `memory:read`, `reports:read`, `review_queue:read`, `safety:read`, `usage:read`, `voice:read`, `webhooks:read` |
+| `luca:draft`     |             148 |          9 | `call_events:write`, `insights:write`, `leads:write`, `learning:write`, `memory:write`                                                                                                                                                                                                                                                                 |
+| `luca:queue_ops` |             221 |         15 | `bookings:write`, `broadcasts:write`, `cadences:write`, `campaigns:write`, `conversations:write`, `knowledge:write`, `review_queue:write`                                                                                                                                                                                                              |
+| `luca:full`      |             243 |         15 | `channels:write`, `features:write`, `integrations:write`, `webhooks:write`                                                                                                                                                                                                                                                                             |
 
 Two scopes grant no API scopes at all:
 
@@ -45,44 +45,44 @@ Two scopes grant no API scopes at all:
 Read this when a tool returns 403 and you need to know what to ask for.
 The middle column is the least-privilege answer.
 
-| API scope             | Lowest OAuth scope granting it | Tools | Groups                         |
-| --------------------- | ------------------------------ | ----: | ------------------------------ |
-| `analytics:read`      | `luca:read`                    |    28 | Analytics, Campaigns, Insights |
-| `bookings:read`       | `luca:read`                    |    19 | Bookings, Capabilities         |
-| `bookings:write`      | `luca:queue_ops`               |    20 | Bookings                       |
-| `broadcasts:read`     | `luca:read`                    |     3 | Broadcasts, Capabilities       |
-| `broadcasts:write`    | `luca:queue_ops`               |     8 | Broadcasts                     |
-| `cadences:write`      | `luca:queue_ops`               |     2 | Cadences                       |
-| `call_events:read`    | `luca:read`                    |     4 | Call Events                    |
-| `call_events:write`   | `luca:draft`                   |     6 | Call Events                    |
-| `campaigns:read`      | `luca:read`                    |    14 | Campaigns, Capabilities        |
-| `campaigns:write`     | `luca:queue_ops`               |    16 | Campaigns                      |
-| `channels:read`       | `luca:read`                    |     4 | Channels                       |
-| `channels:write`      | `luca:full`                    |     1 | Channels                       |
-| `coach:read`          | `luca:read`                    |     8 | Coach                          |
-| `conversations:read`  | `luca:read`                    |     5 | Capabilities, Conversations    |
-| `conversations:write` | `luca:queue_ops`               |     5 | Conversations                  |
-| `features:read`       | `luca:read`                    |     3 | Autonomy, Features             |
-| `features:write`      | `luca:full`                    |     3 | Autonomy, Features             |
-| `insights:write`      | `luca:draft`                   |     4 | Insights                       |
-| `integrations:read`   | `luca:read`                    |    11 | Capabilities, Integrations     |
-| `integrations:write`  | `luca:full`                    |     9 | Integrations                   |
-| `knowledge:read`      | `luca:read`                    |     2 | Knowledge                      |
-| `knowledge:write`     | `luca:queue_ops`               |     3 | Knowledge                      |
-| `leads:read`          | `luca:read`                    |     6 | Capabilities, Leads            |
-| `leads:write`         | `luca:draft`                   |    13 | Leads                          |
-| `learning:read`       | `luca:read`                    |     4 | Teach Luca                     |
-| `learning:write`      | `luca:draft`                   |     1 | Teach Luca                     |
-| `memory:read`         | `luca:read`                    |     1 | Memory                         |
-| `memory:write`        | `luca:draft`                   |     2 | Memory                         |
-| `reports:read`        | `luca:read`                    |     2 | Reports                        |
-| `review_queue:read`   | `luca:read`                    |     8 | Review Queue                   |
-| `review_queue:write`  | `luca:queue_ops`               |    13 | Review Queue, Account Safety   |
-| `safety:read`         | `luca:read`                    |     4 | Account Safety                 |
-| `usage:read`          | `luca:read`                    |     1 | Usage                          |
-| `voice:read`          | `luca:read`                    |     2 | Voice                          |
-| `webhooks:read`       | `luca:read`                    |     5 | Capabilities, Webhooks         |
-| `webhooks:write`      | `luca:full`                    |     7 | Webhooks                       |
+| API scope             | Lowest OAuth scope granting it | Tools | Groups                               |
+| --------------------- | ------------------------------ | ----: | ------------------------------------ |
+| `analytics:read`      | `luca:read`                    |    29 | Analytics, Campaigns, Home, Insights |
+| `bookings:read`       | `luca:read`                    |    19 | Bookings, Capabilities               |
+| `bookings:write`      | `luca:queue_ops`               |    20 | Bookings                             |
+| `broadcasts:read`     | `luca:read`                    |     3 | Broadcasts, Capabilities             |
+| `broadcasts:write`    | `luca:queue_ops`               |     8 | Broadcasts                           |
+| `cadences:write`      | `luca:queue_ops`               |     2 | Cadences                             |
+| `call_events:read`    | `luca:read`                    |     4 | Call Events                          |
+| `call_events:write`   | `luca:draft`                   |     6 | Call Events                          |
+| `campaigns:read`      | `luca:read`                    |    14 | Campaigns, Capabilities              |
+| `campaigns:write`     | `luca:queue_ops`               |    16 | Campaigns                            |
+| `channels:read`       | `luca:read`                    |     4 | Channels                             |
+| `channels:write`      | `luca:full`                    |     1 | Channels                             |
+| `coach:read`          | `luca:read`                    |     8 | Coach                                |
+| `conversations:read`  | `luca:read`                    |     5 | Capabilities, Conversations          |
+| `conversations:write` | `luca:queue_ops`               |     5 | Conversations                        |
+| `features:read`       | `luca:read`                    |     3 | Autonomy, Features                   |
+| `features:write`      | `luca:full`                    |     3 | Autonomy, Features                   |
+| `insights:write`      | `luca:draft`                   |     4 | Insights                             |
+| `integrations:read`   | `luca:read`                    |    11 | Capabilities, Integrations           |
+| `integrations:write`  | `luca:full`                    |     9 | Integrations                         |
+| `knowledge:read`      | `luca:read`                    |     2 | Knowledge                            |
+| `knowledge:write`     | `luca:queue_ops`               |     3 | Knowledge                            |
+| `leads:read`          | `luca:read`                    |     6 | Capabilities, Leads                  |
+| `leads:write`         | `luca:draft`                   |    13 | Leads                                |
+| `learning:read`       | `luca:read`                    |     4 | Teach Luca                           |
+| `learning:write`      | `luca:draft`                   |     1 | Teach Luca                           |
+| `memory:read`         | `luca:read`                    |     1 | Memory                               |
+| `memory:write`        | `luca:draft`                   |     2 | Memory                               |
+| `reports:read`        | `luca:read`                    |     2 | Reports                              |
+| `review_queue:read`   | `luca:read`                    |     9 | Inbox, Review Queue                  |
+| `review_queue:write`  | `luca:queue_ops`               |    13 | Review Queue, Account Safety         |
+| `safety:read`         | `luca:read`                    |     4 | Account Safety                       |
+| `usage:read`          | `luca:read`                    |     1 | Usage                                |
+| `voice:read`          | `luca:read`                    |     2 | Voice                                |
+| `webhooks:read`       | `luca:read`                    |     5 | Capabilities, Webhooks               |
+| `webhooks:write`      | `luca:full`                    |     7 | Webhooks                             |
 
 ## Task tools
 

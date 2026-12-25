@@ -1844,6 +1844,30 @@
         "destructive_justification": "Only adds a new note to the lead's timeline; existing notes and lead data are not overwritten or deleted, and nothing is sent."
       }
     },
+    "luca_home_stats": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only reads leads answered, calls booked, handoffs, and first-reply time from the coach's SetLuca workspace; it creates, changes, and deletes nothing.",
+        "open_world_justification": "Stays inside the coach's SetLuca workspace and reaches no lead, calendar, CRM, webhook, or outside service.",
+        "destructive_justification": "Only reads; it overwrites and deletes nothing."
+      }
+    },
+    "luca_inbox_summary": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Only reads what waits for the coach in the SetLuca workspace, counted by reason, with the first few items; it creates, changes, and deletes nothing.",
+        "open_world_justification": "Stays inside the coach's SetLuca workspace and reaches no lead, calendar, CRM, webhook, or outside service.",
+        "destructive_justification": "Only reads; it overwrites and deletes nothing."
+      }
+    },
     "luca_insights_dismiss": {
       "annotations": {
         "readOnlyHint": false,

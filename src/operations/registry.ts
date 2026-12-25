@@ -100,6 +100,14 @@ export const LUCA_OPERATION_GROUPS = {
     description:
       "What Luca may do without the coach, per trigger, and moving a trigger to off or review.",
   },
+  inbox: {
+    title: "Inbox",
+    description: "What waits for the coach, counted by why it waits.",
+  },
+  home: {
+    title: "Home",
+    description: "The numbers on the coach's Home screen.",
+  },
   usage: {
     title: "Usage",
     description: "Message-pool and model-spend counters for the current plan.",
@@ -324,6 +332,7 @@ function requiredScopeFor(input: {
 const UNTRUSTED_CONTENT_GROUPS = HashSet.fromIterable<LucaOperationGroup>([
   "callEvents",
   "conversations",
+  "inbox",
   "leads",
   // A memory is a fact Luca extracted from a lead's message, and the Teach
   // Luca panel shows a lead DM the coach pasted in. Both read back as the

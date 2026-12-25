@@ -10,6 +10,8 @@ input schema, or changing what a tool does to a workspace.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-25
+
 ### Breaking
 
 Luca 0.22.0 tightened these inputs, and the tool schemas follow it:
@@ -52,13 +54,14 @@ Luca 0.22.0 tightened these inputs, and the tool schemas follow it:
   campaign cannot take. It needs `confirm: true`.
 - `luca_campaigns_overlaps`, `luca_campaigns_instagram_media`, and
   `luca_campaigns_comment_events_unhide` (with `confirm: true`).
+- `luca_inbox_summary` counts what waits for the coach by why it waits, and
+  `luca_home_stats` reads the numbers on Home.
 - `luca_review_queue_snapshot` and `luca_leads_opt_out_restore` (with
   `confirm: true`).
 
 ### Changed
 
-- The contracts are pinned to Luca `1ea11c9adb` on `master`, ahead of its
-  production deploy.
+- The contracts are pinned to Luca `032aadf187`, the 0.22.0 release.
 - `luca_channels_set_ai_dm_auto_send` can only turn auto-send off through a
   connection, and Luca has deprecated the route in favor of Autonomy. It keeps
   its `confirm: true` for `enabled: true` and is no longer marked open-world.
@@ -67,9 +70,13 @@ Luca 0.22.0 tightened these inputs, and the tool schemas follow it:
   HubSpot they reach Composio.
 - `luca_campaigns_list` takes `status: open`, `search`, `tagId`,
   `triggerKind`, `channel`, and `mediaId`.
-- `luca_campaigns_enroll` says it applies no opt-out, cooldown, or
-  messaging-window check. `luca_campaigns_draft_update`,
-  `luca_campaigns_publish`, `luca_campaigns_enrollments_resume`, and
+- `luca_campaigns_enroll` applies the same opt-out, cooldown, and
+  messaging-window checks as `luca_campaigns_enroll_batch`. A lead it does not
+  enroll comes back with `created: false`, a `reason`, and `enrollment` null
+  unless a run is under way.
+- `luca_campaigns_comment_events_list` takes `since` and `until`.
+- `luca_campaigns_draft_update`, `luca_campaigns_publish`,
+  `luca_campaigns_enrollments_resume`, and
   `luca_campaigns_enrollments_timeline` describe what their routes now do.
 - `luca_cadences_rescue_start` and `luca_rescue_silent_leads` describe the
   follow-up plans that replaced the fixed cadence. `cadenceTemplate` no longer

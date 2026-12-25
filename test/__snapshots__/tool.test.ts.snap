@@ -155,6 +155,8 @@ exports[`tool auth metadata > pins the OAuth scope every tool asks for 1`] = `
   "luca_features_set_many": "luca:full",
   "luca_find_leads": "luca:read",
   "luca_flag_for_human": "luca:draft",
+  "luca_home_stats": "luca:read",
+  "luca_inbox_summary": "luca:read",
   "luca_insights_dismiss": "luca:draft",
   "luca_insights_mark_actioned": "luca:draft",
   "luca_insights_mark_read": "luca:draft",

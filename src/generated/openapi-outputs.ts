@@ -6605,6 +6605,133 @@ export const OPENAPI_OUTPUTS = {
       "recent"
     ]
   },
+  "GET /api/inbox/summary": {
+    "type": "object",
+    "properties": {
+      "waiting": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "byTag": {
+        "type": "object",
+        "properties": {
+          "money": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "urgent": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "not_sure": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outside_24h": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "new_lead": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ask_first": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "conversationId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "reviewItemId": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "uuid"
+            },
+            "leadId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "leadName": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-luca-sensitive": "null"
+            },
+            "leadAvatarUrl": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-luca-sensitive": "null"
+            },
+            "channel": {
+              "type": "string",
+              "enum": [
+                "telegram",
+                "instagram",
+                "messenger",
+                "whatsapp"
+              ]
+            },
+            "tag": {
+              "type": "string",
+              "enum": [
+                "money",
+                "urgent",
+                "not_sure",
+                "outside_24h",
+                "new_lead",
+                "ask_first"
+              ]
+            },
+            "waitingSince": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "leadMessage": {
+              "type": "string",
+              "x-luca-sensitive": "blank"
+            },
+            "draft": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-luca-sensitive": "null"
+            }
+          },
+          "required": [
+            "conversationId",
+            "reviewItemId",
+            "leadId",
+            "leadName",
+            "leadAvatarUrl",
+            "channel",
+            "tag",
+            "waitingSince",
+            "leadMessage",
+            "draft"
+          ]
+        }
+      }
+    },
+    "required": [
+      "waiting",
+      "byTag",
+      "items"
+    ]
+  },
   "GET /api/review-queue/changes": {
     "oneOf": [
       {
@@ -18400,7 +18527,10 @@ export const OPENAPI_OUTPUTS = {
     "type": "object",
     "properties": {
       "enrollment": {
-        "type": "object",
+        "type": [
+          "object",
+          "null"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -18533,6 +18663,16 @@ export const OPENAPI_OUTPUTS = {
       },
       "created": {
         "type": "boolean"
+      },
+      "reason": {
+        "type": "string",
+        "enum": [
+          "opted_out",
+          "already_enrolled",
+          "no_messaging_window",
+          "silenced",
+          "lead_not_found"
+        ]
       }
     },
     "required": [
@@ -40080,6 +40220,210 @@ export const OPENAPI_OUTPUTS = {
       "hoursSaved"
     ]
   },
+  "GET /api/home/stats": {
+    "type": "object",
+    "properties": {
+      "range": {
+        "type": "string",
+        "enum": [
+          "since_live",
+          "trial",
+          "last_7_days"
+        ]
+      },
+      "bucket": {
+        "type": "string",
+        "enum": [
+          "2h",
+          "1d"
+        ]
+      },
+      "timezone": {
+        "type": "string",
+        "minLength": 1
+      },
+      "from": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "to": {
+        "type": "string",
+        "format": "date-time"
+      },
+      "buckets": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "leadsAnswered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "callsBooked": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "handedToYou": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "firstReplyMedianMs": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "start": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "leadsAnswered",
+            "callsBooked",
+            "handedToYou",
+            "firstReplyMedianMs",
+            "start"
+          ]
+        }
+      },
+      "totals": {
+        "type": "object",
+        "properties": {
+          "leadsAnswered": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "callsBooked": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "handedToYou": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "firstReplyMedianMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "leadsAnswered",
+          "callsBooked",
+          "handedToYou",
+          "firstReplyMedianMs"
+        ]
+      },
+      "previousTotals": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "leadsAnswered": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "callsBooked": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "handedToYou": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "firstReplyMedianMs": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "leadsAnswered",
+          "callsBooked",
+          "handedToYou",
+          "firstReplyMedianMs"
+        ]
+      },
+      "byChannel": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "channel": {
+              "type": "string",
+              "enum": [
+                "telegram",
+                "instagram",
+                "messenger",
+                "whatsapp"
+              ]
+            },
+            "liveSince": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "leadsAnswered": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "channel",
+            "liveSince",
+            "leadsAnswered"
+          ]
+        }
+      },
+      "bookedLeads": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "leadId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "leadName": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "x-luca-sensitive": "null"
+            },
+            "bookedAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          "required": [
+            "leadId",
+            "leadName",
+            "bookedAt"
+          ]
+        },
+        "maxItems": 3
+      }
+    },
+    "required": [
+      "range",
+      "bucket",
+      "timezone",
+      "from",
+      "to",
+      "buckets",
+      "totals",
+      "previousTotals",
+      "byChannel",
+      "bookedLeads"
+    ]
+  },
   "GET /api/insights/unread-count": {
     "type": "object",
     "properties": {
@@ -43699,6 +44043,12 @@ export const OPENAPI_REDACTED_FIELDS = {
   "GET /api/review-queue/summary": [
     "recent[].leadDisplayName"
   ],
+  "GET /api/inbox/summary": [
+    "items[].draft",
+    "items[].leadAvatarUrl",
+    "items[].leadMessage",
+    "items[].leadName"
+  ],
   "GET /api/review-queue/drafting": [
     "items[].leadDisplayName",
     "items[].preview"
@@ -44008,6 +44358,9 @@ export const OPENAPI_REDACTED_FIELDS = {
   "GET /api/reports/morning": [
     "clientsNeedingCoach[].name",
     "items[].draftBody"
+  ],
+  "GET /api/home/stats": [
+    "bookedLeads[].leadName"
   ],
   "GET /api/memory": [
     "memories[].content",

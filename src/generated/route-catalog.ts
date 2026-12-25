@@ -358,6 +358,14 @@ export const ROUTE_CATALOG = {
     ],
     "idempotencyRequired": false
   },
+  "inbox.summary": {
+    "method": "GET",
+    "path": "/api/inbox/summary",
+    "scopes": [
+      "review_queue:read"
+    ],
+    "idempotencyRequired": false
+  },
   "reviewQueue.changes": {
     "method": "GET",
     "path": "/api/review-queue/changes",
@@ -1635,6 +1643,14 @@ export const ROUTE_CATALOG = {
     "path": "/api/reports/scorecard",
     "scopes": [
       "reports:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "home.stats": {
+    "method": "GET",
+    "path": "/api/home/stats",
+    "scopes": [
+      "analytics:read"
     ],
     "idempotencyRequired": false
   },

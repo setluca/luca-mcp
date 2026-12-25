@@ -18,6 +18,8 @@ import { channelsOperations } from "./groups/channels.ts";
 import { coachOperations } from "./groups/coach.ts";
 import { conversationsOperations } from "./groups/conversations.ts";
 import { featuresOperations } from "./groups/features.ts";
+import { homeOperations } from "./groups/home.ts";
+import { inboxOperations } from "./groups/inbox.ts";
 import { insightsOperations } from "./groups/insights.ts";
 import { integrationsOperations } from "./groups/integrations.ts";
 import { knowledgeOperations } from "./groups/knowledge.ts";
@@ -37,6 +39,7 @@ export const LUCA_OPERATIONS: readonly LucaOperation[] = [
   ...leadsOperations,
   ...conversationsOperations,
   ...reviewQueueOperations,
+  ...inboxOperations,
   ...bookingsOperations,
   ...callEventsOperations,
   ...campaignsOperations,
@@ -51,6 +54,7 @@ export const LUCA_OPERATIONS: readonly LucaOperation[] = [
   ...safetyOperations,
   ...channelsOperations,
   ...reportsOperations,
+  ...homeOperations,
   ...insightsOperations,
   ...learningOperations,
   ...knowledgeOperations,

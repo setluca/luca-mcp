@@ -368,6 +368,18 @@ const CHANNEL_REFUSAL: Expectation = {
   match: /channel|connect|account|unavailable|not available|cannot send/i,
 };
 
+/**
+ * Luca 0.22.0 sends webhooks without a User-Agent, which the firewall in front
+ * of the sweep's receiver answers with a 403, and Luca switches a subscription
+ * off after one. Back to ok once Luca sends the header.
+ */
+const SUBSCRIPTION_SWITCHED_OFF: Expectation = {
+  kind: "okOrRefused",
+  because:
+    "Luca switches the sweep's subscription off when its first delivery is refused.",
+  match: /webhook_delivery_not_found|webhook_event_not_replayable/,
+};
+
 const CRM_REFUSAL: Expectation = {
   kind: "refused",
   because:
@@ -400,11 +412,11 @@ function calendarSelection(fx: Fixtures): JsonObject {
 }
 
 /** An ISO time `days` from now at 10:00 UTC, for bookings the sweep makes. */
-function daysAhead(ctx: SweepContext, days: number): string {
+function daysAhead(ctx: SweepContext, days: number, minute = 0): string {
   return DateTime.formatIso(
     DateTime.setPartsUtc(DateTime.add(ctx.now, { days }), {
       hour: 10,
-      minute: 0,
+      minute,
       second: 0,
       millisecond: 0,
     })
@@ -636,6 +648,7 @@ const read: readonly SweepStep[] = [
   },
   { tool: "luca_review_queue_sla", phase: "read" },
   { tool: "luca_review_queue_summary", phase: "read" },
+  { tool: "luca_inbox_summary", phase: "read" },
   {
     tool: "luca_review_queue_changes",
     phase: "read",
@@ -803,6 +816,11 @@ const read: readonly SweepStep[] = [
   { tool: "luca_channels_get", phase: "read", ...idFrom("channel") },
   { tool: "luca_reports_scorecard", phase: "read" },
   { tool: "luca_reports_morning", phase: "read" },
+  {
+    tool: "luca_home_stats",
+    phase: "read",
+    args: () => ({ query: { range: "last_7_days", bucket: "1d" } }),
+  },
   { tool: "luca_insights_unread_count", phase: "read" },
   { tool: "luca_insights_settings_get", phase: "read" },
   { tool: "luca_learning_framework_performance", phase: "read" },
@@ -970,6 +988,8 @@ const create: readonly SweepStep[] = [
       body: {
         leadId: fx.sweepLead,
         slotAt: daysAhead(ctx, 30),
+        // The steps that move this booking keep its length.
+        endAt: daysAhead(ctx, 30, 30),
         provider: "manual",
         timezone: "UTC",
       },
@@ -1331,12 +1351,23 @@ const change: readonly SweepStep[] = [
     tool: "luca_review_queue_restore",
     phase: "change",
     ...idFrom("reviewItem"),
+    expect: {
+      kind: "refused",
+      because:
+        "the seed stores later messages in the draft's conversation, so Luca keeps the rejected draft out of the queue",
+      match: /review_draft_stale/,
+    },
   },
   {
     tool: "luca_review_queue_regenerate",
     phase: "change",
     gated: true,
     ...idFrom("reviewItem", () => ({ body: { hint: "Keep it shorter." } })),
+    expect: {
+      kind: "refused",
+      because: "the draft was rejected above and could not be restored",
+      match: /review_item_not_pending/,
+    },
   },
   {
     tool: "luca_review_queue_bulk_reject",
@@ -1685,6 +1716,7 @@ const change: readonly SweepStep[] = [
     gated: true,
     needs: ["delivery"],
     args: (fx) => ({ deliveryId: fx.delivery }),
+    expect: SUBSCRIPTION_SWITCHED_OFF,
   },
   {
     tool: "luca_webhooks_events_replay",
@@ -1695,6 +1727,7 @@ const change: readonly SweepStep[] = [
       eventId: fx.webhookEvent,
       body: { subscriptionId: fx.webhookSubscription },
     }),
+    expect: SUBSCRIPTION_SWITCHED_OFF,
   },
   {
     tool: "luca_webhooks_events_bulk_replay",
@@ -1724,6 +1757,11 @@ const change: readonly SweepStep[] = [
     phase: "change",
     gated: true,
     ...idFrom("crmConnection"),
+    expect: {
+      kind: "refused",
+      because: "HubSpot connects through Composio, which sends no webhooks",
+      match: /crm_webhooks_unsupported/,
+    },
   },
   {
     tool: "luca_integrations_crm_mappings_confirm",
@@ -1747,9 +1785,8 @@ const change: readonly SweepStep[] = [
     ...idFrom("channel", () => ({ body: { enabled: true } })),
     expect: {
       kind: "refused",
-      because:
-        "the workspace's only channel is disconnected, so there is no account to change",
-      match: /channel_account_not_found/,
+      because: "only a signed-in member can turn auto-send on",
+      match: /auto_needs_coach/,
     },
   },
   {

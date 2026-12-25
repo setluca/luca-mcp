@@ -1,9 +1,9 @@
 {
   "repository": "setluca/luca",
-  "commit": "1ea11c9adb128ec9b09ac26411ffedda72f33f39",
+  "commit": "032aadf1874405cf4c9fc960ba3cd20b596a467e",
   "sha256": {
-    "openapi.json": "46606399f0518adbdf044ececfa96d0f78392be42554356b8c98c93afd85b4fb",
-    "api-key-policies.json": "8520d5d4fd0212c610f29795ad5bec617f3e90add9a6790cc5f2b86e0db4f1b9",
+    "openapi.json": "956a5b9538a1f8bf8ab9e1a53c9db6e314c82b65e5250bea753bf36425efcbce",
+    "api-key-policies.json": "fb5c14dc9f29bfc4b25e7ae909476798e403e32a4db493e6b03fdbac3ac979ad",
     "agent-scope.ts": "176c4b8498359beb96e44a42bf6d1499c8e65e50dd719b2712360983097bf5da",
     "public-route-policy.ts": "db57294168833fa54f917140d986d73910d340a45ad1bed5e0514fdf368f2ae5",
     "agent-surface-log.ts": "2244567a28c1e8d6c1f139cd9e222da4b27fe20c3f8289d58cb1699988abb3d7",

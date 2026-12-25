@@ -987,6 +987,8 @@ describe("operation manifest", () => {
       // message, so the write echoes lead-derived text back.
       "memory.update",
       "reports.morning",
+      // The booked calls name their leads.
+      "home.stats",
       // Four analytics reads carry lead-authored text rather than counting it:
       // `topPhrases` and `phrase` are verbatim quotes lifted out of lead
       // messages, `calls[].summary` is generated from what the lead said on
@@ -1057,6 +1059,7 @@ describe("operation manifest", () => {
     const untrustedGroups = [
       "callEvents",
       "conversations",
+      "inbox",
       "leads",
       "learning",
       "memory",

@@ -2457,6 +2457,22 @@ export const OPENAPI_INPUT_SPECS = {
   },
   "GET /api/review-queue/sla": {},
   "GET /api/review-queue/summary": {},
+  "GET /api/inbox/summary": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10,
+          "default": 3
+        }
+      }
+    }
+  },
   "GET /api/review-queue/changes": {
     "query": {
       "type": "object",
@@ -4557,6 +4573,14 @@ export const OPENAPI_INPUT_SPECS = {
           "type": "string",
           "minLength": 1,
           "maxLength": 120
+        },
+        "since": {
+          "type": "string",
+          "minLength": 1
+        },
+        "until": {
+          "type": "string",
+          "minLength": 1
         },
         "limit": {
           "type": "integer",
@@ -7812,6 +7836,32 @@ export const OPENAPI_INPUT_SPECS = {
           ]
         }
       }
+    }
+  },
+  "GET /api/home/stats": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "range": {
+          "type": "string",
+          "enum": [
+            "since_live",
+            "trial",
+            "last_7_days"
+          ]
+        },
+        "bucket": {
+          "type": "string",
+          "enum": [
+            "2h",
+            "1d"
+          ]
+        }
+      },
+      "required": [
+        "range",
+        "bucket"
+      ]
     }
   },
   "GET /api/insights/unread-count": {},

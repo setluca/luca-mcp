@@ -3,7 +3,7 @@
     "serverInfo": {
       "name": "luca-mcp",
       "title": "SetLuca",
-      "version": "0.10.0",
+      "version": "0.11.0",
       "websiteUrl": "https://setluca.com",
       "description": "SetLuca runs DM sales for coaches, creators, and experts. Work with leads, conversations, drafted replies, campaigns, broadcasts, and booked calls on Telegram, Instagram, and Messenger. WhatsApp is coming soon."
     },
@@ -1340,7 +1340,7 @@
     },
     "luca_campaigns_comment_events_list": {
       "title": "List campaign comment events",
-      "description": "List matched, suppressed, blocked, and replayed comment automation events.\n\nLuca operation: GET /api/campaigns/comment-events\nRequired scopes: campaigns:read\nRequired OAuth scope: luca:read; data sensitivity: full_content\nDoes not require idempotency.\nUse workspaceId or workspaceSlug to override the default workspace configured by environment.",
+      "description": "List matched, suppressed, blocked, and replayed comment automation events. since and until narrow the list to a time range.\n\nLuca operation: GET /api/campaigns/comment-events\nRequired scopes: campaigns:read\nRequired OAuth scope: luca:read; data sensitivity: full_content\nDoes not require idempotency.\nUse workspaceId or workspaceSlug to override the default workspace configured by environment.",
       "annotations": {
         "title": "List campaign comment events",
         "readOnlyHint": true,
@@ -1348,7 +1348,7 @@
         "idempotentHint": true,
         "openWorldHint": false
       },
-      "inputSchema": "ce0a2e34e5d006c9",
+      "inputSchema": "9cb2fb1021970b4c",
       "outputSchema": "058e78830d39ce32",
       "meta": "b378caa8dc624177"
     },
@@ -1438,7 +1438,7 @@
     },
     "luca_campaigns_enroll": {
       "title": "Enroll leads in a campaign",
-      "description": "Enroll a lead in the latest published campaign version. Triggers the live campaign's automation for that lead. It applies no opt-out, cooldown, or messaging-window check, so check the lead first, or use luca_campaigns_enroll_batch, which applies them. A lead whose run already finished comes back with created false.\n\nLuca operation: POST /api/campaigns/{id}/enrollments\nRequired scopes: campaigns:write\nRequired OAuth scope: luca:queue_ops; data sensitivity: full_content\nRequires Idempotency-Key. Provide idempotencyKey for safe retries, or the server will generate one.\nDestructive: has a real-world side effect. You must pass confirm: true; the call is rejected without it.\nUse workspaceId or workspaceSlug to override the default workspace configured by environment.",
+      "description": "Enroll a lead in the latest published campaign version. Triggers the live campaign's automation for that lead. It applies the same checks as luca_campaigns_enroll_batch: created false comes with a reason when the lead opted out (opted_out), is already in a run (already_enrolled), is held by a cooldown (silenced), or can no longer be messaged first on the channel (no_messaging_window). enrollment is then null, or the run under way for already_enrolled. A lead whose run finished starts again.\n\nLuca operation: POST /api/campaigns/{id}/enrollments\nRequired scopes: campaigns:write\nRequired OAuth scope: luca:queue_ops; data sensitivity: full_content\nRequires Idempotency-Key. Provide idempotencyKey for safe retries, or the server will generate one.\nDestructive: has a real-world side effect. You must pass confirm: true; the call is rejected without it.\nUse workspaceId or workspaceSlug to override the default workspace configured by environment.",
       "annotations": {
         "title": "Enroll leads in a campaign",
         "readOnlyHint": false,
@@ -1447,7 +1447,7 @@
         "openWorldHint": true
       },
       "inputSchema": "f11d9a1a8c2250c4",
-      "outputSchema": "74c9c901d4c8b482",
+      "outputSchema": "e9e082b24670caa9",
       "meta": "1b5a56c606a88080"
     },
     "luca_campaigns_enroll_batch": {
@@ -2163,6 +2163,34 @@
       "inputSchema": "f8fafa4e47e9dba7",
       "outputSchema": "46ba7626d569387b",
       "meta": "55ca42dc0cc1c859"
+    },
+    "luca_home_stats": {
+      "title": "Read the Home numbers",
+      "description": "Read leads answered, calls booked, handoffs, and median first reply for one window in the coach's timezone, in 2-hour or 1-day buckets that add up to the totals. last_7_days also returns the seven days before it. since_live starts at Go live and trial at the trial's start; a window that has not started answers zero totals and no buckets. bookedLeads names up to three leads who booked.\n\nLuca operation: GET /api/home/stats\nRequired scopes: analytics:read\nRequired OAuth scope: luca:read; data sensitivity: full_content\nDoes not require idempotency.\nUse workspaceId or workspaceSlug to override the default workspace configured by environment.",
+      "annotations": {
+        "title": "Read the Home numbers",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": "cd70ec9874cd3f26",
+      "outputSchema": "8d35d5d1fb4dfe01",
+      "meta": "b378caa8dc624177"
+    },
+    "luca_inbox_summary": {
+      "title": "Summarize what waits for the coach",
+      "description": "Count everything waiting for the coach by why it waits (money, urgent, not_sure, outside_24h, new_lead, ask_first), with the first few items: the lead, their latest message, and Luca's draft. Urgent items come first, then the longest waiting. Leads Luca stopped answering because the trial ended, the replies ran out, or a payment failed count as new_lead with no draft.\n\nLuca operation: GET /api/inbox/summary\nRequired scopes: review_queue:read\nRequired OAuth scope: luca:read; data sensitivity: full_content\nDoes not require idempotency.\nUse workspaceId or workspaceSlug to override the default workspace configured by environment.",
+      "annotations": {
+        "title": "Summarize what waits for the coach",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "inputSchema": "75c0d6ba73b3ec3d",
+      "outputSchema": "2110be11cf69867f",
+      "meta": "b378caa8dc624177"
     },
     "luca_insights_dismiss": {
       "title": "Dismiss an insight",

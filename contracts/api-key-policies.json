@@ -502,6 +502,17 @@
     }
   },
   {
+    "id": "inbox.summary",
+    "method": "GET",
+    "path": "/api/inbox/summary",
+    "scopes": [
+      "review_queue:read"
+    ],
+    "requiredScope": {
+      "capability": "read"
+    }
+  },
+  {
     "id": "reviewQueue.changes",
     "method": "GET",
     "path": "/api/review-queue/changes",
@@ -2332,6 +2343,17 @@
     "path": "/api/reports/scorecard",
     "scopes": [
       "reports:read"
+    ],
+    "requiredScope": {
+      "capability": "read"
+    }
+  },
+  {
+    "id": "home.stats",
+    "method": "GET",
+    "path": "/api/home/stats",
+    "scopes": [
+      "analytics:read"
     ],
     "requiredScope": {
       "capability": "read"

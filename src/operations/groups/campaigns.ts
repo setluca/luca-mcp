@@ -51,7 +51,7 @@ export const campaignsOperations: readonly LucaOperation[] = [
     // The enrollment's context is execution state pulled out of the lead's replies.
     untrustedContent: true,
     description:
-      "Enroll a lead in the latest published campaign version. Triggers the live campaign's automation for that lead. It applies no opt-out, cooldown, or messaging-window check, so check the lead first, or use luca_campaigns_enroll_batch, which applies them. A lead whose run already finished comes back with created false.",
+      "Enroll a lead in the latest published campaign version. Triggers the live campaign's automation for that lead. It applies the same checks as luca_campaigns_enroll_batch: created false comes with a reason when the lead opted out (opted_out), is already in a run (already_enrolled), is held by a cooldown (silenced), or can no longer be messaged first on the channel (no_messaging_window). enrollment is then null, or the run under way for already_enrolled. A lead whose run finished starts again.",
   }),
   op({
     id: "campaigns.enrollments.resume",
@@ -76,7 +76,7 @@ export const campaignsOperations: readonly LucaOperation[] = [
     id: "campaigns.commentEvents.list",
     title: "List campaign comment events",
     description:
-      "List matched, suppressed, blocked, and replayed comment automation events.",
+      "List matched, suppressed, blocked, and replayed comment automation events. since and until narrow the list to a time range.",
     // Each event carries verbatim external-commenter text (`body`,
     // `commenterDisplayName`), and the receipt audit alongside it carries the
     // same verbatim text for comments that never became an event, so this
