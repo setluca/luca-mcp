@@ -92,6 +92,6 @@ export const broadcastsOperations: readonly LucaOperation[] = [
     // Recipient snapshot, see the note above this list.
     untrustedContent: true,
     description:
-      "Cancel a draft, approved, running, paused, or failed broadcast.",
+      "Cancel a draft, previewed, approved, running, or paused broadcast.",
   }),
 ];

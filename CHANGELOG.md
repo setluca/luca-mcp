@@ -10,6 +10,80 @@ input schema, or changing what a tool does to a workspace.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-25
+
+### Breaking
+
+Luca 0.22.0 tightened these inputs, and the tool schemas follow it:
+
+- `luca_leads_create` and `luca_leads_update` take `stage` only from Luca's
+  eight stages.
+- `luca_campaigns_create`, `luca_campaigns_draft_update`, and
+  `luca_campaigns_generate` no longer take a `wait_for_event` node.
+- `luca_learning_ab_tests_list` no longer takes `status: archived`, and
+  `luca_broadcasts_list` no longer takes `status: failed`. A broadcast that
+  stops sending now pauses.
+- `luca_broadcasts_create` refuses unknown `segment` fields, and each segment
+  group needs at least one rule. `batchSize` is deprecated.
+
+### Added
+
+- `luca_features_list`, `luca_features_preview`, `luca_features_set`, and
+  `luca_features_set_many` read and change the coach's feature switches.
+  Preview changes nothing. Setting needs `confirm: true`, because turning a
+  feature back on releases the messages it held. The new `features:read` scope
+  is in `luca:read`, and `features:write` is in `luca:full`.
+- `luca_autonomy_list` and `luca_autonomy_set` read and change what Luca may do
+  without the coach, per trigger. Through a connection a trigger can move to off
+  or review; raising one to auto answers `403 auto_needs_coach`.
+- `luca_safety_dead_letters_list`, `luca_safety_dead_letters_metrics`,
+  `luca_safety_dead_letters_get`, `luca_safety_dead_letters_replay`, and
+  `luca_safety_dead_letters_discard` show the work Luca gave up on and retry or drop it. Replay needs
+  `confirm: true`, because an outbound message reaches the lead.
+- `luca_integrations_catalog`, `luca_integrations_connections_list`,
+  `luca_integrations_activity_list`, `luca_integrations_usage_read`,
+  `luca_integrations_crm_mappings_read`, and
+  `luca_integrations_crm_sync_runs_apply`. Apply needs `confirm: true`.
+- `luca_campaigns_compare`, `luca_campaigns_analytics_funnel`, and
+  `luca_campaigns_analytics_breakdown` read campaign results.
+- `luca_campaigns_tags_list`, `luca_campaigns_tags_create`,
+  `luca_campaigns_tags_rename`, `luca_campaigns_tags_delete`,
+  `luca_campaigns_bulk_tags`, and `luca_campaigns_bulk_duplicate` organize
+  campaigns.
+- `luca_campaigns_enroll_batch` enrolls up to 100 leads and skips the ones the
+  campaign cannot take. It needs `confirm: true`.
+- `luca_campaigns_overlaps`, `luca_campaigns_instagram_media`, and
+  `luca_campaigns_comment_events_unhide` (with `confirm: true`).
+- `luca_inbox_summary` counts what waits for the coach by why it waits, and
+  `luca_home_stats` reads the numbers on Home.
+- `luca_review_queue_snapshot` and `luca_leads_opt_out_restore` (with
+  `confirm: true`).
+
+### Changed
+
+- The contracts are pinned to Luca `032aadf187`, the 0.22.0 release.
+- `luca_channels_set_ai_dm_auto_send` can only turn auto-send off through a
+  connection, and Luca has deprecated the route in favor of Autonomy. It keeps
+  its `confirm: true` for `enabled: true` and is no longer marked open-world.
+- `luca_integrations_crm_oauth_url` and
+  `luca_integrations_crm_connections_disconnect` are marked open-world: for
+  HubSpot they reach Composio.
+- `luca_campaigns_list` takes `status: open`, `search`, `tagId`,
+  `triggerKind`, `channel`, and `mediaId`.
+- `luca_campaigns_enroll` applies the same opt-out, cooldown, and
+  messaging-window checks as `luca_campaigns_enroll_batch`. A lead it does not
+  enroll comes back with `created: false`, a `reason`, and `enrollment` null
+  unless a run is under way.
+- `luca_campaigns_comment_events_list` takes `since` and `until`.
+- `luca_campaigns_draft_update`, `luca_campaigns_publish`,
+  `luca_campaigns_enrollments_resume`, and
+  `luca_campaigns_enrollments_timeline` describe what their routes now do.
+- `luca_cadences_rescue_start` and `luca_rescue_silent_leads` describe the
+  follow-up plans that replaced the fixed cadence. `cadenceTemplate` no longer
+  sets timing.
+- The booking, CRM connection, CRM sync, CRM push, knowledge sync, and morning
+  report tools describe what their routes now return and refuse.
+
 ## [0.10.0] - 2026-11-18
 
 ### Breaking

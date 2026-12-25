@@ -52,6 +52,8 @@ export type JsonSchema = {
   readonly oneOf?: readonly JsonSchema[];
   readonly description?: string;
   readonly default?: JsonValue;
+  /** An annotation only: a deprecated field is still accepted. */
+  readonly deprecated?: boolean;
   /**
    * The marker `sensitive()` in `@luca/schemas` writes into the API's OpenAPI
    * document, carried through the generated output schemas. Nothing here reads
@@ -103,6 +105,51 @@ const isJsonLiteral = (
   P.isNull(value);
 
 /**
+ * The keywords that make a node check something. A node with none of them,
+ * such as `{}` or one carrying only a description or an `x-luca-*` marker,
+ * accepts any value.
+ */
+const VALIDATION_KEYWORDS: readonly string[] = [
+  "type",
+  "enum",
+  "const",
+  "anyOf",
+  "oneOf",
+  "allOf",
+  "not",
+  "$ref",
+  "properties",
+  "patternProperties",
+  "additionalProperties",
+  "items",
+  "prefixItems",
+  "required",
+  "format",
+  "pattern",
+  "minLength",
+  "maxLength",
+  "minimum",
+  "maximum",
+  "exclusiveMinimum",
+  "exclusiveMaximum",
+  "multipleOf",
+  "minItems",
+  "maxItems",
+  "uniqueItems",
+  "contains",
+  "minProperties",
+  "maxProperties",
+];
+
+/** Whether a node accepts any value, having none of {@link VALIDATION_KEYWORDS}. */
+function acceptsAnyValue(node: Node): boolean {
+  return !Arr.some(
+    VALIDATION_KEYWORDS,
+    (keyword) => node[keyword] !== undefined
+  );
+}
+
+/**
  * The shapes the API's OpenAPI 3.1 document does not use and this importer
  * does not translate, each named so a schema that starts using one fails the
  * generator with the keyword to handle rather than importing as something
@@ -142,7 +189,7 @@ const UNSUPPORTED_KEYWORDS: ReadonlyArray<
       return (
         P.isObject(node.properties) &&
         P.isObject(extra) &&
-        !R.isEmptyRecord(extra)
+        !acceptsAnyValue(extra)
       );
     },
   ],
@@ -158,11 +205,21 @@ function unsupportedKeywords(node: Node): readonly string[] {
  * The extra-key rule for an object node. A declared object without the key is
  * closed, `true` and a nested schema stay as they are, and any other value is
  * malformed and closes the object rather than opening it.
+ *
+ * An extra-key schema that accepts any value, such as `{}`, becomes `true`
+ * beside declared properties. Both mean the same, but {@link spellOutAnyValue}
+ * would turn `{}` into a typed schema, which Effect refuses there.
  */
 function closeObject(node: Node): Node {
   const extra = node.additionalProperties;
 
-  if (P.isBoolean(extra) || P.isObject(extra)) {
+  if (P.isObject(extra)) {
+    return P.isObject(node.properties) && acceptsAnyValue(extra)
+      ? { ...node, additionalProperties: true }
+      : node;
+  }
+
+  if (P.isBoolean(extra)) {
     return node;
   }
 
@@ -170,43 +227,6 @@ function closeObject(node: Node): Node {
     ? node
     : { ...node, additionalProperties: false };
 }
-
-/**
- * The keywords that make a node check something. A node with none of them,
- * such as `{}` or one carrying only a description or an `x-luca-*` marker,
- * accepts any value.
- */
-const VALIDATION_KEYWORDS: readonly string[] = [
-  "type",
-  "enum",
-  "const",
-  "anyOf",
-  "oneOf",
-  "allOf",
-  "not",
-  "$ref",
-  "properties",
-  "patternProperties",
-  "additionalProperties",
-  "items",
-  "prefixItems",
-  "required",
-  "format",
-  "pattern",
-  "minLength",
-  "maxLength",
-  "minimum",
-  "maximum",
-  "exclusiveMinimum",
-  "exclusiveMaximum",
-  "multipleOf",
-  "minItems",
-  "maxItems",
-  "uniqueItems",
-  "contains",
-  "minProperties",
-  "maxProperties",
-];
 
 /** Every JSON type, one per branch of a node that accepts any value. */
 const ANY_JSON_BRANCHES: readonly Node[] = Arr.map(
@@ -222,9 +242,7 @@ const ANY_JSON_BRANCHES: readonly Node[] = Arr.map(
  * unportable. The node's description and markers stay.
  */
 function spellOutAnyValue(node: Node): Node {
-  return Arr.some(VALIDATION_KEYWORDS, (keyword) => node[keyword] !== undefined)
-    ? node
-    : { ...node, anyOf: ANY_JSON_BRANCHES };
+  return acceptsAnyValue(node) ? { ...node, anyOf: ANY_JSON_BRANCHES } : node;
 }
 
 function formatPattern(node: Node): Node {

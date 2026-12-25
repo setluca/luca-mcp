@@ -249,6 +249,7 @@ These 37 operations carry the gate:
 
 - `luca_leads_import_apply`
 - `luca_leads_consents_grant`
+- `luca_leads_opt_out_restore`
 - `luca_leads_drafting_resume`
 - `luca_conversations_send`
 - `luca_conversations_partial_send_retry`
@@ -268,6 +269,8 @@ These 37 operations carry the gate:
 - `luca_call_events_summary_replace`
 - `luca_call_events_push_to_crm`
 - `luca_campaigns_enroll`
+- `luca_campaigns_enroll_batch`
+- `luca_campaigns_comment_events_unhide`
 - `luca_campaigns_enrollments_resume`
 - `luca_campaigns_publish`
 - `luca_campaigns_set_status`, only when `status` is `published`
@@ -282,6 +285,11 @@ These 37 operations carry the gate:
 - `luca_webhooks_events_bulk_replay`
 - `luca_integrations_crm_connections_webhooks_setup`
 - `luca_integrations_crm_connections_disconnect`
+- `luca_integrations_crm_sync_runs_apply`
+- `luca_features_set`
+- `luca_features_set_many`
+- `luca_autonomy_set`
+- `luca_safety_dead_letters_replay`
 - `luca_channels_set_ai_dm_auto_send`, only when `enabled` is `true`
 - `luca_cadences_rescue_start`
 
@@ -290,9 +298,9 @@ These 37 operations carry the gate:
 the conditional gates. Setting
 `published` resumes a paused campaign, which restarts automatic sends to real
 leads. Pausing only stops work, so that call runs without `confirm`. API keys and
-OAuth tokens cannot archive a campaign. Turning a channel's auto-send on lets Luca's replies reach leads
-without review while the workspace switch is on, and leaves that switch as it
-was; turning it off only sends drafts to review. Reporting a `no_show` outcome can start recovery messaging to
+OAuth tokens cannot archive a campaign. Asking to turn a channel's auto-send on
+needs `confirm`, although the API refuses to raise an account to auto for a key;
+turning it off only sends drafts to review. Reporting a `no_show` outcome can start recovery messaging to
 the lead, so that report needs `confirm`; the other outcomes run without it. The
 tool's description says when the gate applies.
 

@@ -28,7 +28,7 @@ export const knowledgeOperations: readonly LucaOperation[] = [
     mutatesExisting: true,
     openWorld: true,
     description:
-      "Queue a re-read of one knowledge source now rather than waiting for its next scheduled sync. It returns as soon as the job is queued, so any new suggestions appear on a later read.",
+      "Queue a re-read of one knowledge source now rather than waiting for its next scheduled sync. It returns as soon as the job is queued, so any new suggestions appear on a later read. A paused source resumes first, except while the workspace's data erasure is running, which answers 409.",
   }),
   op({
     id: "knowledge.sources.disconnect",

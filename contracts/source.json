@@ -1,11 +1,11 @@
 {
   "repository": "setluca/luca",
-  "commit": "aa786e12fc34e49d224d51f286cfd51972913795",
+  "commit": "032aadf1874405cf4c9fc960ba3cd20b596a467e",
   "sha256": {
-    "openapi.json": "d293d88aa79af4a8650b037f6bc99784b9ad3548897be6a724e567d6c075e534",
-    "api-key-policies.json": "3801fbbc7f7b94cc2aaa2a39f392ba9ebf1ae9715974a1c0421b57f260917054",
-    "agent-scope.ts": "8549ead8e67815b5da887e25d006f2eb0d713f77a8f42b0fed28ebbb6d5b86cd",
-    "public-route-policy.ts": "274e30940924cc3df4c693b67a55ca1a5b88339e28ff1e3bf8ae6f90f8abc2df",
+    "openapi.json": "956a5b9538a1f8bf8ab9e1a53c9db6e314c82b65e5250bea753bf36425efcbce",
+    "api-key-policies.json": "fb5c14dc9f29bfc4b25e7ae909476798e403e32a4db493e6b03fdbac3ac979ad",
+    "agent-scope.ts": "176c4b8498359beb96e44a42bf6d1499c8e65e50dd719b2712360983097bf5da",
+    "public-route-policy.ts": "db57294168833fa54f917140d986d73910d340a45ad1bed5e0514fdf368f2ae5",
     "agent-surface-log.ts": "2244567a28c1e8d6c1f139cd9e222da4b27fe20c3f8289d58cb1699988abb3d7",
     "channel.ts": "f2d873ffe23541106d9e11259b64b3231e80fc649776ebbda3a1d9dfb7409ea7"
   }

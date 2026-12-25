@@ -234,6 +234,44 @@ export const OPENAPI_INPUT_SPECS = {
               },
               "maxItems": 20,
               "default": []
+            },
+            "lifecycle": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "target": {
+                    "type": "string",
+                    "enum": [
+                      "client_status",
+                      "client_since",
+                      "client_ended_on",
+                      "program_start",
+                      "program_end",
+                      "program_name",
+                      "payment_status",
+                      "payment_due_on",
+                      "birthday",
+                      "application_status",
+                      "checkout_status"
+                    ]
+                  },
+                  "offerKey": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "column",
+                  "target"
+                ]
+              },
+              "maxItems": 20,
+              "default": []
             }
           },
           "required": [
@@ -413,6 +451,44 @@ export const OPENAPI_INPUT_SPECS = {
               },
               "maxItems": 20,
               "default": []
+            },
+            "lifecycle": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "target": {
+                    "type": "string",
+                    "enum": [
+                      "client_status",
+                      "client_since",
+                      "client_ended_on",
+                      "program_start",
+                      "program_end",
+                      "program_name",
+                      "payment_status",
+                      "payment_due_on",
+                      "birthday",
+                      "application_status",
+                      "checkout_status"
+                    ]
+                  },
+                  "offerKey": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "column",
+                  "target"
+                ]
+              },
+              "maxItems": 20,
+              "default": []
             }
           },
           "required": [
@@ -478,7 +554,16 @@ export const OPENAPI_INPUT_SPECS = {
         },
         "stage": {
           "type": "string",
-          "minLength": 1
+          "enum": [
+            "new",
+            "qualifying",
+            "qualified",
+            "booked",
+            "attended",
+            "won",
+            "lost",
+            "silent"
+          ]
         },
         "customFields": {
           "type": "object",
@@ -521,7 +606,16 @@ export const OPENAPI_INPUT_SPECS = {
         },
         "stage": {
           "type": "string",
-          "minLength": 1
+          "enum": [
+            "new",
+            "qualifying",
+            "qualified",
+            "booked",
+            "attended",
+            "won",
+            "lost",
+            "silent"
+          ]
         },
         "customFields": {
           "type": "object",
@@ -698,6 +792,20 @@ export const OPENAPI_INPUT_SPECS = {
       ]
     },
     "bodyRequired": true
+  },
+  "POST /api/leads/{id}/opt-out/restore": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
   },
   "POST /api/leads/{id}/notes": {
     "path": {
@@ -1090,7 +1198,8 @@ export const OPENAPI_INPUT_SPECS = {
                           "buttons",
                           "list",
                           "quick_replies",
-                          "inline_buttons"
+                          "inline_buttons",
+                          "carousel"
                         ]
                       },
                       "prompt": {
@@ -1242,6 +1351,11 @@ export const OPENAPI_INPUT_SPECS = {
                                   ]
                                 }
                               ]
+                            },
+                            "url": {
+                              "type": "string",
+                              "maxLength": 2000,
+                              "format": "uri"
                             }
                           },
                           "required": [
@@ -1250,7 +1364,45 @@ export const OPENAPI_INPUT_SPECS = {
                           ]
                         },
                         "minItems": 1,
-                        "maxItems": 20
+                        "maxItems": 30
+                      },
+                      "cards": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "subtitle": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "imageUrl": {
+                              "type": "string",
+                              "maxLength": 2000,
+                              "format": "uri"
+                            },
+                            "optionIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "maxItems": 3
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "optionIds"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 10
                       },
                       "expiresAt": {
                         "type": "string",
@@ -1555,6 +1707,57 @@ export const OPENAPI_INPUT_SPECS = {
           "enum": [
             "pending",
             "approved",
+            "failed",
+            "rejected",
+            "sent",
+            "superseded",
+            "stale"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "faq",
+            "qualification",
+            "objection",
+            "scheduling",
+            "pricing-adjacent",
+            "other"
+          ]
+        },
+        "leadId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "order": {
+          "type": "string",
+          "enum": [
+            "priority",
+            "fifo"
+          ]
+        }
+      }
+    }
+  },
+  "GET /api/review-queue/snapshot": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "failed",
             "rejected",
             "sent",
             "superseded",
@@ -1753,7 +1956,8 @@ export const OPENAPI_INPUT_SPECS = {
                           "buttons",
                           "list",
                           "quick_replies",
-                          "inline_buttons"
+                          "inline_buttons",
+                          "carousel"
                         ]
                       },
                       "prompt": {
@@ -1905,6 +2109,11 @@ export const OPENAPI_INPUT_SPECS = {
                                   ]
                                 }
                               ]
+                            },
+                            "url": {
+                              "type": "string",
+                              "maxLength": 2000,
+                              "format": "uri"
                             }
                           },
                           "required": [
@@ -1913,7 +2122,45 @@ export const OPENAPI_INPUT_SPECS = {
                           ]
                         },
                         "minItems": 1,
-                        "maxItems": 20
+                        "maxItems": 30
+                      },
+                      "cards": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "subtitle": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 80
+                            },
+                            "imageUrl": {
+                              "type": "string",
+                              "maxLength": 2000,
+                              "format": "uri"
+                            },
+                            "optionIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "maxItems": 3
+                            }
+                          },
+                          "required": [
+                            "title",
+                            "optionIds"
+                          ]
+                        },
+                        "minItems": 1,
+                        "maxItems": 10
                       },
                       "expiresAt": {
                         "type": "string",
@@ -2210,6 +2457,22 @@ export const OPENAPI_INPUT_SPECS = {
   },
   "GET /api/review-queue/sla": {},
   "GET /api/review-queue/summary": {},
+  "GET /api/inbox/summary": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "limit": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 10,
+          "default": 3
+        }
+      }
+    }
+  },
   "GET /api/review-queue/changes": {
     "query": {
       "type": "object",
@@ -3458,6 +3721,16 @@ export const OPENAPI_INPUT_SPECS = {
                 "review_first",
                 "auto_send"
               ]
+            },
+            "prepQuestions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "maxItems": 2,
+              "description": "Up to two questions for the pre-call prep message. It asks the first one before the call."
             }
           },
           "default": {},
@@ -3701,6 +3974,16 @@ export const OPENAPI_INPUT_SPECS = {
                 "review_first",
                 "auto_send"
               ]
+            },
+            "prepQuestions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "maxItems": 2,
+              "description": "Up to two questions for the pre-call prep message. It asks the first one before the call."
             }
           },
           "additionalProperties": false
@@ -4178,8 +4461,58 @@ export const OPENAPI_INPUT_SPECS = {
             "draft",
             "published",
             "paused",
-            "archived"
+            "archived",
+            "open"
           ]
+        },
+        "search": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "tagId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "triggerKind": {
+          "type": "string",
+          "enum": [
+            "manual_or_import",
+            "comment",
+            "comment_or_dm",
+            "instagram_comment",
+            "instagram_story_reply",
+            "instagram_story_mention",
+            "instagram_dm",
+            "ice_breaker",
+            "referral",
+            "dm",
+            "message",
+            "message_received",
+            "whatsapp_message",
+            "messenger_message",
+            "telegram_message",
+            "csv_import",
+            "webhook_event",
+            "crm_event",
+            "broadcast_reply",
+            "lead_silent",
+            "booking_state_changed"
+          ]
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "telegram",
+            "instagram",
+            "messenger",
+            "whatsapp"
+          ]
+        },
+        "mediaId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
         }
       }
     }
@@ -4241,11 +4574,71 @@ export const OPENAPI_INPUT_SPECS = {
           "minLength": 1,
           "maxLength": 120
         },
+        "since": {
+          "type": "string",
+          "minLength": 1
+        },
+        "until": {
+          "type": "string",
+          "minLength": 1
+        },
         "limit": {
           "type": "integer",
           "minimum": 1,
           "maximum": 100,
           "default": 50
+        }
+      }
+    }
+  },
+  "POST /api/campaigns/comment-events/{id}/unhide": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "GET /api/campaigns/overlaps": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "campaignId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      }
+    }
+  },
+  "GET /api/campaigns/instagram-media": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "posts",
+            "stories"
+          ],
+          "default": "posts"
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ids": {
+          "type": "string",
+          "minLength": 1
+        },
+        "link": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }
@@ -4397,7 +4790,6 @@ export const OPENAPI_INPUT_SPECS = {
                       "booking",
                       "wait_duration",
                       "wait_until_time",
-                      "wait_for_event",
                       "wait_for_reply",
                       "wait_for_condition",
                       "branch",
@@ -4648,7 +5040,8 @@ export const OPENAPI_INPUT_SPECS = {
             "recover",
             "reactivation",
             "event_webinar",
-            "promo"
+            "promo",
+            "lead_magnet"
           ]
         },
         "primaryChannel": {
@@ -4679,6 +5072,8 @@ export const OPENAPI_INPUT_SPECS = {
           "enum": [
             "instagram_comments",
             "instagram_dm",
+            "instagram_ice_breaker",
+            "instagram_referral",
             "whatsapp",
             "csv_import",
             "webhook_crm",
@@ -4778,7 +5173,6 @@ export const OPENAPI_INPUT_SPECS = {
                       "booking",
                       "wait_duration",
                       "wait_until_time",
-                      "wait_for_event",
                       "wait_for_reply",
                       "wait_for_condition",
                       "branch",
@@ -5062,7 +5456,6 @@ export const OPENAPI_INPUT_SPECS = {
                       "booking",
                       "wait_duration",
                       "wait_until_time",
-                      "wait_for_event",
                       "wait_for_reply",
                       "wait_for_condition",
                       "branch",
@@ -5536,6 +5929,244 @@ export const OPENAPI_INPUT_SPECS = {
       ]
     }
   },
+  "GET /api/campaigns/compare": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "type": "string",
+          "minLength": 1
+        },
+        "until": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "GET /api/campaigns/{id}/analytics/funnel": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "type": "string",
+          "minLength": 1
+        },
+        "until": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    }
+  },
+  "GET /api/campaigns/{id}/analytics/breakdown": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "since": {
+          "type": "string",
+          "minLength": 1
+        },
+        "until": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dimension": {
+          "type": "string",
+          "enum": [
+            "post",
+            "keyword",
+            "trigger_kind",
+            "ref",
+            "ad",
+            "split_variant"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "cursor": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "dimension"
+      ]
+    }
+  },
+  "GET /api/campaigns/tags": {},
+  "POST /api/campaigns/tags": {
+    "body": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": {}
+    },
+    "bodyRequired": true
+  },
+  "PATCH /api/campaigns/tags/{tagId}": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "tagId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "tagId"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": {}
+    },
+    "bodyRequired": true
+  },
+  "DELETE /api/campaigns/tags/{tagId}": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "tagId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "tagId"
+      ]
+    }
+  },
+  "POST /api/campaigns/bulk/tags": {
+    "body": {
+      "type": "object",
+      "properties": {
+        "campaignIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "addTagIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "removeTagIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "required": [
+        "campaignIds"
+      ],
+      "additionalProperties": {}
+    },
+    "bodyRequired": true
+  },
+  "POST /api/campaigns/bulk/duplicate": {
+    "body": {
+      "type": "object",
+      "properties": {
+        "campaignIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "campaignIds"
+      ],
+      "additionalProperties": {}
+    },
+    "bodyRequired": true
+  },
+  "POST /api/campaigns/{id}/enrollments/batch": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "leadIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        }
+      },
+      "required": [
+        "leadIds"
+      ],
+      "additionalProperties": {}
+    },
+    "bodyRequired": true
+  },
   "GET /api/broadcasts": {
     "query": {
       "type": "object",
@@ -5558,8 +6189,7 @@ export const OPENAPI_INPUT_SPECS = {
             "running",
             "paused",
             "cancelled",
-            "completed",
-            "failed"
+            "completed"
           ]
         }
       }
@@ -5720,9 +6350,12 @@ export const OPENAPI_INPUT_SPECS = {
                         "operator"
                       ]
                     },
-                    "default": []
+                    "minItems": 1
                   }
-                }
+                },
+                "required": [
+                  "rules"
+                ]
               }
             },
             "channel": {
@@ -5787,7 +6420,8 @@ export const OPENAPI_INPUT_SPECS = {
               "maximum": 5000
             }
           },
-          "default": {}
+          "default": {},
+          "additionalProperties": false
         },
         "personalizationMode": {
           "type": "string",
@@ -5808,7 +6442,9 @@ export const OPENAPI_INPUT_SPECS = {
           "type": "integer",
           "minimum": 1,
           "maximum": 500,
-          "default": 100
+          "default": 100,
+          "deprecated": true,
+          "description": "Deprecated. Accepted and stored, but ignored: every batch sends to at most 25 recipients."
         }
       },
       "required": [
@@ -6326,6 +6962,48 @@ export const OPENAPI_INPUT_SPECS = {
     }
   },
   "GET /api/integrations/connectors": {},
+  "GET /api/integrations/catalog": {},
+  "GET /api/integrations/connections": {},
+  "GET /api/integrations/{provider}/activity": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "description": "A CRM catalog key, such as `hubspot`."
+        }
+      },
+      "required": [
+        "provider"
+      ]
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string"
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      }
+    }
+  },
+  "GET /api/integrations/usage": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$",
+          "description": "Count one provider's requests, such as `hubspot`. Without it, every provider's."
+        }
+      }
+    }
+  },
   "GET /api/integrations/crm/connections": {},
   "GET /api/integrations/crm/providers/{provider}/oauth-url": {
     "path": {
@@ -6378,6 +7056,10 @@ export const OPENAPI_INPUT_SPECS = {
           "type": "string",
           "minLength": 1
         },
+        "connectedAccountId": {
+          "type": "string",
+          "minLength": 1
+        },
         "state": {
           "type": "string",
           "minLength": 1
@@ -6389,7 +7071,6 @@ export const OPENAPI_INPUT_SPECS = {
       },
       "required": [
         "provider",
-        "code",
         "state"
       ]
     },
@@ -6438,6 +7119,20 @@ export const OPENAPI_INPUT_SPECS = {
       "required": [
         "id"
       ]
+    },
+    "query": {
+      "type": "object",
+      "properties": {
+        "refresh": {
+          "type": "string",
+          "enum": [
+            "true",
+            "false"
+          ],
+          "default": "false",
+          "description": "Read the schema from the CRM again instead of the copy stored in the last 15 minutes."
+        }
+      }
     }
   },
   "POST /api/integrations/crm/connections/{id}/disconnect": {
@@ -6507,6 +7202,24 @@ export const OPENAPI_INPUT_SPECS = {
       "required": [
         "id"
       ]
+    }
+  },
+  "GET /api/integrations/crm/mappings": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": [
+            "gohighlevel",
+            "hubspot",
+            "activecampaign",
+            "salesforce",
+            "pipedrive"
+          ],
+          "description": "Read this provider's connection. Without it, the coach's current CRM connection."
+        }
+      }
     }
   },
   "PUT /api/integrations/crm/connections/{id}/mappings": {
@@ -6604,6 +7317,27 @@ export const OPENAPI_INPUT_SPECS = {
           "default": "bidirectional"
         }
       }
+    }
+  },
+  "POST /api/integrations/crm/connections/{id}/sync-runs/{runId}/apply": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The CRM connection."
+        },
+        "runId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "The dry run to apply."
+        }
+      },
+      "required": [
+        "id",
+        "runId"
+      ]
     }
   },
   "GET /api/integrations/crm/connections/{id}/sync-runs": {
@@ -6739,6 +7473,226 @@ export const OPENAPI_INPUT_SPECS = {
       }
     }
   },
+  "GET /api/features": {},
+  "POST /api/features/{feature}/preview": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": "string",
+          "enum": [
+            "ai_replies",
+            "campaigns",
+            "broadcasts",
+            "follow_ups",
+            "booking_messages",
+            "call_summaries"
+          ]
+        }
+      },
+      "required": [
+        "feature"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "on",
+            "off",
+            "review",
+            "auto_send"
+          ]
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "settings",
+            "setup"
+          ]
+        },
+        "preset": {
+          "type": "string",
+          "enum": [
+            "replies_only",
+            "campaigns_only",
+            "assistant_only",
+            "everything"
+          ]
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": {}
+    },
+    "bodyRequired": true
+  },
+  "PUT /api/features/{feature}": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "feature": {
+          "type": "string",
+          "enum": [
+            "ai_replies",
+            "campaigns",
+            "broadcasts",
+            "follow_ups",
+            "booking_messages",
+            "call_summaries"
+          ]
+        }
+      },
+      "required": [
+        "feature"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "on",
+            "off",
+            "review",
+            "auto_send"
+          ]
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "settings",
+            "setup"
+          ]
+        },
+        "preset": {
+          "type": "string",
+          "enum": [
+            "replies_only",
+            "campaigns_only",
+            "assistant_only",
+            "everything"
+          ]
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": {}
+    },
+    "bodyRequired": true
+  },
+  "PUT /api/features": {
+    "body": {
+      "type": "object",
+      "properties": {
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "feature": {
+                "type": "string",
+                "enum": [
+                  "ai_replies",
+                  "campaigns",
+                  "broadcasts",
+                  "follow_ups",
+                  "booking_messages",
+                  "call_summaries"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off",
+                  "review",
+                  "auto_send"
+                ]
+              }
+            },
+            "required": [
+              "feature",
+              "state"
+            ],
+            "additionalProperties": {}
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "surface": {
+          "type": "string",
+          "enum": [
+            "settings",
+            "setup"
+          ]
+        },
+        "preset": {
+          "type": "string",
+          "enum": [
+            "replies_only",
+            "campaigns_only",
+            "assistant_only",
+            "everything"
+          ]
+        }
+      },
+      "required": [
+        "features"
+      ],
+      "additionalProperties": {}
+    },
+    "bodyRequired": true
+  },
+  "GET /api/autonomy": {},
+  "PUT /api/autonomy/{trigger}": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "dm_reply",
+            "comment_reply",
+            "booking_message",
+            "follow_up",
+            "campaign",
+            "broadcast",
+            "business_signal_action"
+          ]
+        }
+      },
+      "required": [
+        "trigger"
+      ]
+    },
+    "body": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "off",
+            "review",
+            "auto"
+          ]
+        },
+        "channelAccountId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "additionalProperties": {}
+    },
+    "bodyRequired": true
+  },
   "GET /api/usage": {
     "query": {
       "type": "object",
@@ -6751,6 +7705,81 @@ export const OPENAPI_INPUT_SPECS = {
     }
   },
   "GET /api/account-safety": {},
+  "GET /api/core-dead-letters": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "replayed",
+            "discarded",
+            "quarantined"
+          ]
+        },
+        "lane": {
+          "type": "string",
+          "enum": [
+            "interactive",
+            "bulk",
+            "jobs",
+            "provider-sync",
+            "replies",
+            "outbound"
+          ]
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200
+        }
+      }
+    }
+  },
+  "GET /api/core-dead-letters/metrics": {},
+  "GET /api/core-dead-letters/{id}": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "POST /api/core-dead-letters/{id}/replay": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
+  "POST /api/core-dead-letters/{id}/discard": {
+    "path": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "id"
+      ]
+    }
+  },
   "GET /api/channels": {},
   "GET /api/channels/catalog": {},
   "GET /api/channels/features": {},
@@ -6807,6 +7836,32 @@ export const OPENAPI_INPUT_SPECS = {
           ]
         }
       }
+    }
+  },
+  "GET /api/home/stats": {
+    "query": {
+      "type": "object",
+      "properties": {
+        "range": {
+          "type": "string",
+          "enum": [
+            "since_live",
+            "trial",
+            "last_7_days"
+          ]
+        },
+        "bucket": {
+          "type": "string",
+          "enum": [
+            "2h",
+            "1d"
+          ]
+        }
+      },
+      "required": [
+        "range",
+        "bucket"
+      ]
     }
   },
   "GET /api/insights/unread-count": {},
@@ -6955,8 +8010,7 @@ export const OPENAPI_INPUT_SPECS = {
             "draft",
             "running",
             "paused",
-            "completed",
-            "archived"
+            "completed"
           ]
         }
       }

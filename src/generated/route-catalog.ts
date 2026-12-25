@@ -118,6 +118,14 @@ export const ROUTE_CATALOG = {
     ],
     "idempotencyRequired": true
   },
+  "leads.optOut.restore": {
+    "method": "POST",
+    "path": "/api/leads/{id}/opt-out/restore",
+    "scopes": [
+      "leads:write"
+    ],
+    "idempotencyRequired": true
+  },
   "leads.notes.add": {
     "method": "POST",
     "path": "/api/leads/{id}/notes",
@@ -262,6 +270,14 @@ export const ROUTE_CATALOG = {
     ],
     "idempotencyRequired": false
   },
+  "reviewQueue.snapshot": {
+    "method": "GET",
+    "path": "/api/review-queue/snapshot",
+    "scopes": [
+      "review_queue:read"
+    ],
+    "idempotencyRequired": false
+  },
   "reviewQueue.keptCampaigns": {
     "method": "GET",
     "path": "/api/review-queue/{id}/kept-campaigns",
@@ -337,6 +353,14 @@ export const ROUTE_CATALOG = {
   "reviewQueue.summary": {
     "method": "GET",
     "path": "/api/review-queue/summary",
+    "scopes": [
+      "review_queue:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "inbox.summary": {
+    "method": "GET",
+    "path": "/api/inbox/summary",
     "scopes": [
       "review_queue:read"
     ],
@@ -798,6 +822,30 @@ export const ROUTE_CATALOG = {
     ],
     "idempotencyRequired": false
   },
+  "campaigns.commentEvents.unhide": {
+    "method": "POST",
+    "path": "/api/campaigns/comment-events/{id}/unhide",
+    "scopes": [
+      "campaigns:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "campaigns.overlaps": {
+    "method": "GET",
+    "path": "/api/campaigns/overlaps",
+    "scopes": [
+      "campaigns:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "campaigns.instagramMedia": {
+    "method": "GET",
+    "path": "/api/campaigns/instagram-media",
+    "scopes": [
+      "campaigns:read"
+    ],
+    "idempotencyRequired": false
+  },
   "campaigns.providerCapabilities": {
     "method": "GET",
     "path": "/api/campaigns/{id}/provider-capabilities",
@@ -941,6 +989,86 @@ export const ROUTE_CATALOG = {
       "campaigns:read"
     ],
     "idempotencyRequired": false
+  },
+  "campaigns.compare": {
+    "method": "GET",
+    "path": "/api/campaigns/compare",
+    "scopes": [
+      "analytics:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "campaigns.analytics.funnel": {
+    "method": "GET",
+    "path": "/api/campaigns/{id}/analytics/funnel",
+    "scopes": [
+      "analytics:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "campaigns.analytics.breakdown": {
+    "method": "GET",
+    "path": "/api/campaigns/{id}/analytics/breakdown",
+    "scopes": [
+      "analytics:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "campaigns.tags.list": {
+    "method": "GET",
+    "path": "/api/campaigns/tags",
+    "scopes": [
+      "campaigns:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "campaigns.tags.create": {
+    "method": "POST",
+    "path": "/api/campaigns/tags",
+    "scopes": [
+      "campaigns:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "campaigns.tags.rename": {
+    "method": "PATCH",
+    "path": "/api/campaigns/tags/{tagId}",
+    "scopes": [
+      "campaigns:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "campaigns.tags.delete": {
+    "method": "DELETE",
+    "path": "/api/campaigns/tags/{tagId}",
+    "scopes": [
+      "campaigns:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "campaigns.bulk.tags": {
+    "method": "POST",
+    "path": "/api/campaigns/bulk/tags",
+    "scopes": [
+      "campaigns:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "campaigns.bulk.duplicate": {
+    "method": "POST",
+    "path": "/api/campaigns/bulk/duplicate",
+    "scopes": [
+      "campaigns:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "campaigns.enroll.batch": {
+    "method": "POST",
+    "path": "/api/campaigns/{id}/enrollments/batch",
+    "scopes": [
+      "campaigns:write"
+    ],
+    "idempotencyRequired": true
   },
   "broadcasts.list": {
     "method": "GET",
@@ -1118,6 +1246,38 @@ export const ROUTE_CATALOG = {
     ],
     "idempotencyRequired": false
   },
+  "integrations.catalog": {
+    "method": "GET",
+    "path": "/api/integrations/catalog",
+    "scopes": [
+      "integrations:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "integrations.connections.list": {
+    "method": "GET",
+    "path": "/api/integrations/connections",
+    "scopes": [
+      "integrations:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "integrations.activity.list": {
+    "method": "GET",
+    "path": "/api/integrations/{provider}/activity",
+    "scopes": [
+      "integrations:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "integrations.usage.read": {
+    "method": "GET",
+    "path": "/api/integrations/usage",
+    "scopes": [
+      "integrations:read"
+    ],
+    "idempotencyRequired": false
+  },
   "integrations.crm.connections.list": {
     "method": "GET",
     "path": "/api/integrations/crm/connections",
@@ -1190,6 +1350,14 @@ export const ROUTE_CATALOG = {
     ],
     "idempotencyRequired": true
   },
+  "integrations.crm.mappings.read": {
+    "method": "GET",
+    "path": "/api/integrations/crm/mappings",
+    "scopes": [
+      "integrations:read"
+    ],
+    "idempotencyRequired": false
+  },
   "integrations.crm.mappings.confirm": {
     "method": "PUT",
     "path": "/api/integrations/crm/connections/{id}/mappings",
@@ -1201,6 +1369,14 @@ export const ROUTE_CATALOG = {
   "integrations.crm.syncRuns.create": {
     "method": "POST",
     "path": "/api/integrations/crm/connections/{id}/sync-runs",
+    "scopes": [
+      "integrations:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "integrations.crm.syncRuns.apply": {
+    "method": "POST",
+    "path": "/api/integrations/crm/connections/{id}/sync-runs/{runId}/apply",
     "scopes": [
       "integrations:write"
     ],
@@ -1310,6 +1486,54 @@ export const ROUTE_CATALOG = {
     ],
     "idempotencyRequired": false
   },
+  "features.list": {
+    "method": "GET",
+    "path": "/api/features",
+    "scopes": [
+      "features:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "features.preview": {
+    "method": "POST",
+    "path": "/api/features/{feature}/preview",
+    "scopes": [
+      "features:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "features.set": {
+    "method": "PUT",
+    "path": "/api/features/{feature}",
+    "scopes": [
+      "features:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "features.setMany": {
+    "method": "PUT",
+    "path": "/api/features",
+    "scopes": [
+      "features:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "autonomy.list": {
+    "method": "GET",
+    "path": "/api/autonomy",
+    "scopes": [
+      "features:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "autonomy.set": {
+    "method": "PUT",
+    "path": "/api/autonomy/{trigger}",
+    "scopes": [
+      "features:write"
+    ],
+    "idempotencyRequired": true
+  },
   "usage.spend": {
     "method": "GET",
     "path": "/api/usage",
@@ -1325,6 +1549,46 @@ export const ROUTE_CATALOG = {
       "safety:read"
     ],
     "idempotencyRequired": false
+  },
+  "safety.deadLetters.list": {
+    "method": "GET",
+    "path": "/api/core-dead-letters",
+    "scopes": [
+      "safety:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "safety.deadLetters.metrics": {
+    "method": "GET",
+    "path": "/api/core-dead-letters/metrics",
+    "scopes": [
+      "safety:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "safety.deadLetters.get": {
+    "method": "GET",
+    "path": "/api/core-dead-letters/{id}",
+    "scopes": [
+      "safety:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "safety.deadLetters.replay": {
+    "method": "POST",
+    "path": "/api/core-dead-letters/{id}/replay",
+    "scopes": [
+      "review_queue:write"
+    ],
+    "idempotencyRequired": true
+  },
+  "safety.deadLetters.discard": {
+    "method": "POST",
+    "path": "/api/core-dead-letters/{id}/discard",
+    "scopes": [
+      "review_queue:write"
+    ],
+    "idempotencyRequired": true
   },
   "channels.list": {
     "method": "GET",
@@ -1379,6 +1643,14 @@ export const ROUTE_CATALOG = {
     "path": "/api/reports/scorecard",
     "scopes": [
       "reports:read"
+    ],
+    "idempotencyRequired": false
+  },
+  "home.stats": {
+    "method": "GET",
+    "path": "/api/home/stats",
+    "scopes": [
+      "analytics:read"
     ],
     "idempotencyRequired": false
   },
