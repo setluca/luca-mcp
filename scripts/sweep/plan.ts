@@ -1848,8 +1848,13 @@ const change: readonly SweepStep[] = [
     tool: "luca_leads_opt_out_restore",
     phase: "change",
     gated: true,
-    // The sweep lead never opted out, so this restores nothing.
     ...idFrom("sweepLead"),
+    // Luca 0.22.0 answers a count of 0 as lead_not_found. Back to ok once fixed.
+    expect: {
+      kind: "okOrRefused",
+      because: "the sweep lead never opted out, so there is nothing to restore",
+      match: /lead_not_found/,
+    },
   },
   {
     tool: "luca_campaigns_comment_events_unhide",
