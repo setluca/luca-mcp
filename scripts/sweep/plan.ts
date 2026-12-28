@@ -368,18 +368,6 @@ const CHANNEL_REFUSAL: Expectation = {
   match: /channel|connect|account|unavailable|not available|cannot send/i,
 };
 
-/**
- * Luca 0.22.0 sends webhooks without a User-Agent, which the firewall in front
- * of the sweep's receiver answers with a 403, and Luca switches a subscription
- * off after one. Back to ok once Luca sends the header.
- */
-const SUBSCRIPTION_SWITCHED_OFF: Expectation = {
-  kind: "okOrRefused",
-  because:
-    "Luca switches the sweep's subscription off when its first delivery is refused.",
-  match: /webhook_delivery_not_found|webhook_event_not_replayable/,
-};
-
 const CRM_REFUSAL: Expectation = {
   kind: "refused",
   because:
@@ -1716,7 +1704,6 @@ const change: readonly SweepStep[] = [
     gated: true,
     needs: ["delivery"],
     args: (fx) => ({ deliveryId: fx.delivery }),
-    expect: SUBSCRIPTION_SWITCHED_OFF,
   },
   {
     tool: "luca_webhooks_events_replay",
@@ -1727,7 +1714,6 @@ const change: readonly SweepStep[] = [
       eventId: fx.webhookEvent,
       body: { subscriptionId: fx.webhookSubscription },
     }),
-    expect: SUBSCRIPTION_SWITCHED_OFF,
   },
   {
     tool: "luca_webhooks_events_bulk_replay",
@@ -1849,12 +1835,6 @@ const change: readonly SweepStep[] = [
     phase: "change",
     gated: true,
     ...idFrom("sweepLead"),
-    // Luca 0.22.0 answers a count of 0 as lead_not_found. Back to ok once fixed.
-    expect: {
-      kind: "okOrRefused",
-      because: "the sweep lead never opted out, so there is nothing to restore",
-      match: /lead_not_found/,
-    },
   },
   {
     tool: "luca_campaigns_comment_events_unhide",
