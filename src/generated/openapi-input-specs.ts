@@ -5075,6 +5075,7 @@ export const OPENAPI_INPUT_SPECS = {
             "instagram_ice_breaker",
             "instagram_referral",
             "whatsapp",
+            "manual_or_import",
             "csv_import",
             "webhook_crm",
             "broadcast"

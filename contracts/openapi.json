@@ -40978,6 +40978,7 @@
               "instagram_ice_breaker",
               "instagram_referral",
               "whatsapp",
+              "manual_or_import",
               "csv_import",
               "webhook_crm",
               "broadcast"
@@ -93501,7 +93502,7 @@
           "OAuth connections"
         ],
         "summary": "Revoke a connected agent and kill its vended API key",
-        "description": "The kill switch for a connected agent. It marks the connection revoked and deletes the API key we vended it, so public API access stops right away. It also drops the stored consent, so the next authorize shows a real consent screen, and clears the refresh and access tokens.\n\n**Session-only.** This endpoint isn't on the API-key allowlist. An organization API key gets a 403 here, whatever scopes it holds.",
+        "description": "The kill switch for a connected agent. It marks the connection revoked and deletes the API key we vended it, so public API access stops within 10 seconds. It also drops the stored consent, so the next authorize shows a real consent screen, and clears the refresh and access tokens.\n\n**Session-only.** This endpoint isn't on the API-key allowlist. An organization API key gets a 403 here, whatever scopes it holds.",
         "parameters": [
           {
             "schema": {
@@ -116363,7 +116364,7 @@
           "API keys"
         ],
         "summary": "Revoke a developer API key",
-        "description": "Disables the key and stamps when it happened, keeping the row so the audit trail still resolves. The key stops authenticating right away.\n\n**Session-only.** This endpoint isn't on the API-key allowlist. An organization API key gets a 403 here, whatever scopes it holds.",
+        "description": "Disables the key and stamps when it happened, keeping the row so the audit trail still resolves. The key stops working within 10 seconds.\n\n**Session-only.** This endpoint isn't on the API-key allowlist. An organization API key gets a 403 here, whatever scopes it holds.",
         "parameters": [
           {
             "schema": {
